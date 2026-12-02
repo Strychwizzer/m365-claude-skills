@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-*)",
+      "PowerShell(Select-Object *)",
+      "PowerShell(Where-Object *)",
+      "PowerShell(Sort-Object *)",
+      "PowerShell(Format-Table *)",
+      "PowerShell(Format-List *)",
+      "PowerShell(Measure-Object *)",
+      "PowerShell(ConvertTo-Json *)",
+      "PowerShell(ConvertFrom-Json *)",
+      "PowerShell(Test-Path *)"
+    ],
+    "ask": [
+      "PowerShell(New-*)",
+      "PowerShell(Set-*)",
+      "PowerShell(Update-*)",
+      "PowerShell(Add-*)",
+      "PowerShell(Enable-*)",
+      "PowerShell(Disable-*)",
+      "PowerShell(Revoke-*)",
+      "PowerShell(Reset-*)",
+      "PowerShell(Invoke-MgGraphRequest *)",
+      "PowerShell(Invoke-Expression *)",
+      "PowerShell(Install-Module *)"
+    ],
+    "deny": [
+      "PowerShell(Remove-*)",
+      "PowerShell(Clear-*)",
+      "Read(./.env)",
+      "Read(./**/*.pfx)"
+    ]
+  }
+}
