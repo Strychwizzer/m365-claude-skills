@@ -28,6 +28,7 @@
     "deny": [
       "PowerShell(Remove-*)",
       "PowerShell(Clear-*)",
+      "PowerShell(Get-Clipboard*)",
       "Read(./.env)",
       "Read(./**/*.pfx)"
     ]

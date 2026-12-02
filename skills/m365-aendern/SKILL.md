@@ -4,7 +4,7 @@ description: Führt Änderungen in einem Microsoft-365-Tenant kontrolliert durch
 license: MIT
 metadata:
   author: MakeCloudEasy (Andreas Andorfer)
-  version: "1.0"
+  version: "1.1"
   serie: Microsoft 365 verwalten mit Claude, Teil 3
 ---
 
@@ -24,7 +24,7 @@ Lesen geht über die App nur mit Leserechten (Skill `m365-verbinden`). Ändern g
      `. "$PSScriptRoot\..\..\..\.claude\skills\m365-aendern\scripts\Use-MceSchreibsitzung.ps1" -Scopes <Rechte>`
      und übergibt `-WhatIf:$WhatIf` an jedes ändernde Cmdlet. Es schreibt IDs neu angelegter Objekte nach `ergebnis.json`.
    - `zurueck.ps1`, das die Änderung rückgängig macht, ohne etwas zu löschen. Wo das nur durch Löschen ginge, schreib stattdessen in `plan.md`, was ein Mensch im Admin Center löschen muss.
-   Verwende in keinem Skript `Remove-*` oder `Clear-*`. Ein Hook blockiert solche Skripte.
+   Verwende in keinem Skript `Remove-*` oder `Clear-*`. Ein Hook blockiert solche Skripte. Ausnahme sind die zwei Befehle, die nur eine Mitgliedschaft oder einen Besitz entfernen (siehe `m365-offboarding`).
 6. **Schreibsitzung prüfen.** Fehlt sie, bitte den Benutzer, in einem eigenen PowerShell-7-Fenster im Projektordner auszuführen:
    `pwsh -NoProfile -File .claude/skills/m365-aendern/scripts/Connect-MceGraphAendern.ps1 -Scopes <Rechte>`
    Öffne sie nie selbst und gib nie Anmeldedaten ein.
@@ -32,6 +32,12 @@ Lesen geht über die App nur mit Leserechten (Skill `m365-verbinden`). Ändern g
 8. **Freigabe einholen.** Zeig dem Benutzer Plan und Probelauf in einer kurzen Tabelle und frag ausdrücklich: „Soll ich die Änderung jetzt ausführen?“ Führe sie nur nach einer klaren Zustimmung im Chat aus. Die Zustimmung zu einem früheren Schritt zählt nicht.
 9. **Ausführen und prüfen.** Führe `aenderung.ps1` ohne `-WhatIf` aus. Lies den neuen Stand mit der Lese-App, speichere ihn als `nachher.json` und vergleiche ihn mit dem Plan.
 10. **Protokollieren.** Setze in `plan.md` den Status auf „ausgeführt“, trage Ergebnis, Uhrzeit und Abweichungen ein. Empfiehl dem Benutzer, die Schreibsitzung mit `Disconnect-MgGraph` zu schließen, wenn keine weitere Änderung ansteht.
+
+## Fertige Skills für häufige Aufgaben
+Für diese Aufgaben gibt es eigene Skills mit fertigen Skripten. Nutze sie statt eigener Skripte in Schritt 5:
+- Benutzer anlegen: `m365-onboarding`
+- Benutzer sperren und stilllegen: `m365-offboarding`
+- Gruppenmitglieder, Besitzer, dynamische Gruppen: `m365-gruppen-pflegen`
 
 ## Regeln
 - Keine Änderung ohne Ordner, Plan, Probelauf und Freigabe.
