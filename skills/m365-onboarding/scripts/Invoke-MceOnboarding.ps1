@@ -60,12 +60,19 @@ if ($a.TemporaryAccessPass -and $v.Tap.RichtlinieAktiv) {
   if ($WhatIf) {
     Write-Host "WhatIf: Temporary Access Pass für $($v.Upn), $minuten Minuten, einmal nutzbar"
   } else {
-    Start-Sleep -Seconds 10   # neues Konto muss in Entra ankommen
-    $tap = New-MgUserAuthenticationTemporaryAccessPassMethod -UserId $userId -BodyParameter @{ lifetimeInMinutes = $minuten; isUsableOnce = $true }
-    Set-Clipboard -Value $tap.TemporaryAccessPass
-    $tap = $null
+    # Neue Konten kommen nicht sofort überall in Entra an. Bis dahin antwortet Graph mit 403 oder 404.
+    $ok = $false
+    for ($versuch = 1; $versuch -le 6 -and -not $ok; $versuch++) {
+      Start-Sleep -Seconds (10 * $versuch)
+      try {
+        $tap = New-MgUserAuthenticationTemporaryAccessPassMethod -UserId $userId -BodyParameter @{ lifetimeInMinutes = $minuten; isUsableOnce = $true }
+        Set-Clipboard -Value $tap.TemporaryAccessPass
+        $tap = $null; $ok = $true
+      } catch { $fehler = $_.Exception.Message }
+    }
   }
-  Schritt 'Temporary Access Pass' $true "$minuten Minuten, liegt in der Zwischenablage des Admins"
+  if ($WhatIf -or $ok) { Schritt 'Temporary Access Pass' $true "$minuten Minuten, liegt in der Zwischenablage des Admins" }
+  else { Schritt 'Temporary Access Pass' $false "fehlgeschlagen nach 6 Versuchen: $fehler. Nachholen mit New-MceTap.ps1" }
 }
 
 $ergebnis = [ordered]@{ Zeit = (Get-Date).ToString('s'); WhatIf = [bool]$WhatIf; Upn = $v.Upn; Id = $userId; Schritte = $schritte }

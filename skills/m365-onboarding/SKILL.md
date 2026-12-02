@@ -4,7 +4,7 @@ description: Legt neue Mitarbeitende in Microsoft 365 an, mit Konto, Manager, Gr
 license: MIT
 metadata:
   author: MakeCloudEasy (Andreas Andorfer)
-  version: "1.0"
+  version: "1.1"
   serie: Microsoft 365 verwalten mit Claude, Teil 4
 ---
 
@@ -26,8 +26,11 @@ Dieser Skill nutzt den Ablauf aus `m365-aendern`: Änderungsordner, Ist-Stand, P
 8. **Ausführen** ohne `-WhatIf`, dann den neuen Stand lesen:
    `pwsh -NoProfile -File .claude/skills/m365-verbinden/scripts/Get-MceBenutzerStand.ps1 -Benutzer <upn> -Datei <ordner>\nachher.json`
    Neu angelegte Konten brauchen manchmal einige Sekunden, bis sie lesbar sind. Warte dann kurz und lies erneut.
-9. **Übergabe beschreiben.** Sag dem Benutzer, dass der Temporary Access Pass in seiner Zwischenablage liegt und wie lange er gilt. Das Startkennwort kennt niemand. Die erste Anmeldung läuft über den Temporary Access Pass, danach richtet die Person MFA ein.
-10. **Protokollieren** in `plan.md`.
+9. **Temporary Access Pass prüfen.** Steht der Schritt in `ergebnis.json` auf `Ok: false`, ist das Konto trotzdem fertig. Hol den Pass mit einem eigenen Probelauf und einer eigenen Freigabe nach:
+   `pwsh -NoProfile -File .claude/skills/m365-onboarding/scripts/New-MceTap.ps1 -Ordner <ordner> -Benutzer <upn> -WhatIf`
+   Starte `Invoke-MceOnboarding.ps1` nicht noch einmal, es bricht bei einem bestehenden Konto ab.
+10. **Übergabe beschreiben.** Sag dem Benutzer, dass der Temporary Access Pass in seiner Zwischenablage liegt und wie lange er gilt. Das Startkennwort kennt niemand. Die erste Anmeldung läuft über den Temporary Access Pass, danach richtet die Person MFA ein.
+11. **Protokollieren** in `plan.md`.
 
 ## Regeln
 - Lege nur Konten an, die der Benutzer genannt hat. Keine Testkonten auf eigene Faust.
