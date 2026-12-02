@@ -1,0 +1,7 @@
+{
+  "Benutzer": "mce-test.onboarding@contoso.de",
+  "AnmeldungSperren": true,
+  "SitzungenWiderrufen": true,
+  "LizenzenEntziehen": true,
+  "AusGruppenEntfernen": true
+}

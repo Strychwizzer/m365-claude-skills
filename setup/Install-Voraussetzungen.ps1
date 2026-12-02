@@ -1,4 +1,4 @@
-#Requires -Version 7.0
+﻿#Requires -Version 7.0
 <#
   MakeCloudEasy - Microsoft 365 verwalten mit Claude
   Installiert fuer den aktuellen Benutzer (keine Adminrechte noetig):
@@ -12,6 +12,7 @@ Start-Transcript -Path $log | Out-Null
 $graphModule = @(
   'Microsoft.Graph.Authentication'
   'Microsoft.Graph.Users'
+  'Microsoft.Graph.Users.Actions'
   'Microsoft.Graph.Groups'
   'Microsoft.Graph.Identity.DirectoryManagement'
   'Microsoft.Graph.Identity.SignIns'

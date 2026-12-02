@@ -1,0 +1,8 @@
+{
+  "NeueGruppe": {
+    "Name": "MCE-Test Abteilung",
+    "Beschreibung": "Testgruppe der Blogserie, alle Benutzer der Abteilung MCE-Test",
+    "Regel": "(user.department -eq \"MCE-Test\")",
+    "Besitzer": []
+  }
+}

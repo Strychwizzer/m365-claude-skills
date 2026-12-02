@@ -15,7 +15,10 @@ Claude Code führt PowerShell auf eurem Rechner aus, mit eurer Anmeldung und mit
 | `downloads/` | ZIP-Dateien aus den Blogartikeln | 2 |
 | `skills/m365-verbinden/` | Nur lesend mit Microsoft Graph verbinden und Konto, Rollen und Rechte prüfen | 2 |
 | `skills/m365-aendern/` | Änderungen mit Ist-Stand, Plan, -WhatIf, Freigabe, Protokoll und Rückweg | 3 |
-| `vorlage/.claude/hooks/` | Hook, der Skripte mit `Remove-*` oder `Clear-*` vor dem Ausführen blockiert | 3 |
+| `vorlage/.claude/hooks/` | Hook, der Skripte mit `Remove-*` oder `Clear-*` vor dem Ausführen blockiert (Ausnahme: Mitgliedschaft oder Besitz entfernen) | 3, 4 |
+| `skills/m365-onboarding/` | Benutzer anlegen mit Manager, Gruppen, Lizenz und Temporary Access Pass | 4 |
+| `skills/m365-offboarding/` | Konto sperren, Sitzungen widerrufen, Lizenzen und Gruppen entziehen, mit Rückweg, ohne Löschen | 4 |
+| `skills/m365-gruppen-pflegen/` | Mitglieder und Besitzer pflegen, dynamische Gruppen anlegen | 4 |
 
 Weitere Skills folgen mit den nächsten Teilen der Serie.
 

@@ -1,0 +1,15 @@
+{
+  "Vorname": "MCE-Test",
+  "Nachname": "Onboarding",
+  "Anzeigename": "MCE-Test Onboarding",
+  "Benutzername": "mce-test.onboarding",
+  "Domain": "",
+  "Abteilung": "MCE-Test",
+  "Position": "Testkonto Blogserie",
+  "Nutzungsort": "DE",
+  "Manager": "",
+  "Gruppen": [ "MCE-Claude-Test" ],
+  "Lizenz": "",
+  "TemporaryAccessPass": true,
+  "TapMinuten": 60
+}
