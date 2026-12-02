@@ -20,7 +20,7 @@ if ($WhatIf) {
     try {
       $tap = New-MgUserAuthenticationTemporaryAccessPassMethod -UserId $Benutzer -BodyParameter @{ lifetimeInMinutes = $Minuten; isUsableOnce = $true }
       Set-Clipboard -Value $tap.TemporaryAccessPass
-      $ergebnis.GueltigBis = $tap.StartDateTime.AddMinutes($Minuten).ToString('s'); $tap = $null
+      $ergebnis.GueltigBis = $tap.StartDateTime.ToUniversalTime().AddMinutes($Minuten).ToLocalTime().ToString('yyyy-MM-ddTHH:mm:sszzz'); $tap = $null
       $ergebnis.Versuche = $versuch; $ergebnis.Ok = $true; break
     } catch {
       if ($versuch -ge 6) { $ergebnis.Ok = $false; $ergebnis.Fehler = $_.Exception.Message; break }
