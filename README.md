@@ -4,7 +4,7 @@ Skills, Skripte und Projektvorlagen zur Blogserie [„Microsoft 365 verwalten mi
 
 Claude Code führt PowerShell auf eurem Rechner aus, mit eurer Anmeldung und mit Regeln, die ihr selbst festlegt. Die Skills in diesem Repository arbeiten standardmäßig nur lesend.
 
-![Architektur](docs/bilder/m365claude-t1-architektur.webp)
+![Architektur](docs/bilder/m365claude-t1-architektur-v2.webp)
 
 ## Inhalt
 
