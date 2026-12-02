@@ -2,7 +2,7 @@
 
 Skills, Skripte und Projektvorlagen zur Blogserie [„Microsoft 365 verwalten mit Claude“](https://makecloudeasy.de/serien/) auf MakeCloudEasy.
 
-Claude Code führt PowerShell auf eurem Rechner aus, mit eurer Anmeldung und mit Regeln, die ihr selbst festlegt. Die Skills in diesem Repository arbeiten standardmäßig nur lesend.
+Claude Code führt PowerShell auf eurem Rechner aus, mit eurer Anmeldung und mit Regeln, die ihr selbst festlegt. Lesen läuft über eine App mit reinen Leserechten. Änderungen laufen über eine zweite App, nur nach Probelauf und ausdrücklicher Freigabe.
 
 ![Architektur](docs/bilder/m365claude-t1-architektur-v2.webp)
 
@@ -11,9 +11,11 @@ Claude Code führt PowerShell auf eurem Rechner aus, mit eurer Anmeldung und mit
 | Ordner | Inhalt | Teil |
 |---|---|---|
 | `setup/` | Voraussetzungen prüfen, Graph PowerShell und Claude Code installieren | 2 |
-| `vorlage/` | `CLAUDE.md` mit Projektregeln und `.claude/settings.json` mit Berechtigungen | 2 |
+| `vorlage/` | `CLAUDE.md` mit Projektregeln und `.claude/settings.json` mit Berechtigungen und Hook | 2, 3 |
 | `downloads/` | ZIP-Dateien aus den Blogartikeln | 2 |
 | `skills/m365-verbinden/` | Nur lesend mit Microsoft Graph verbinden und Konto, Rollen und Rechte prüfen | 2 |
+| `skills/m365-aendern/` | Änderungen mit Ist-Stand, Plan, -WhatIf, Freigabe, Protokoll und Rückweg | 3 |
+| `vorlage/.claude/hooks/` | Hook, der Skripte mit `Remove-*` oder `Clear-*` vor dem Ausführen blockiert | 3 |
 
 Weitere Skills folgen mit den nächsten Teilen der Serie.
 
@@ -22,7 +24,7 @@ Weitere Skills folgen mit den nächsten Teilen der Serie.
 1. Repository herunterladen oder klonen.
 2. Inhalt von `vorlage/` in einen leeren Projektordner kopieren, `skills/m365-verbinden` nach `.claude/skills/m365-verbinden`.
 3. Eigene App-Registrierung in Entra anlegen: öffentlicher Client mit `http://localhost`, nur delegierte Leserechte für Microsoft Graph, „Zuweisung erforderlich“ aktiv. Anleitung in Teil 2 der Serie.
-4. Tenant-ID und Client-ID in `.claude/skills/m365-verbinden/config.json` eintragen.
+4. Tenant-ID und die Client-IDs beider Apps in `.claude/skills/m365-verbinden/config.json` eintragen.
 5. In einem eigenen PowerShell-7-Fenster einmal anmelden:
    ```powershell
    pwsh -NoProfile -File .claude/skills/m365-verbinden/scripts/Connect-MceGraph.ps1

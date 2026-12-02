@@ -1,5 +1,6 @@
 {
   "TenantId": "<eure-tenant-id>",
-  "ClientId": "<client-id-eurer-app-registrierung>",
-  "Hinweis": "Eigene App-Registrierung mit nur delegierten Leserechten. Keine Geheimnisse in dieser Datei."
+  "ClientId": "<client-id-der-app-nur-lesen>",
+  "WriteClientId": "<client-id-der-app-fuer-aenderungen>",
+  "Hinweis": "ClientId: App nur mit Leserechten. WriteClientId: App für Änderungen, Schreibrechte nur für die aktuelle Aufgabe. Keine Geheimnisse in dieser Datei."
 }
