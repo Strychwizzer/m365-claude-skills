@@ -19,6 +19,23 @@ Claude Code führt PowerShell auf eurem Rechner aus, mit eurer Anmeldung und mit
 
 Weitere Skills folgen mit den nächsten Teilen der Serie.
 
+## Serienplan
+
+| Teil | Thema |
+|---|---|
+| 1 | Grundlagen, Werkzeuge und Grenzen |
+| 2 | Claude Code einrichten, nur lesend |
+| 3 | Änderungen mit Freigabe, Protokoll und Sperre gegen Löschen |
+| 4 | Benutzer-Lebenszyklus: Onboarding, Offboarding, Gruppen |
+| 5 | Gäste und Adminrollen |
+| 6 | Lizenzen |
+| 7 | Conditional Access und MFA |
+| 8 | Anmeldungen und Sicherheit |
+| 9 | Exchange Online |
+| 10 | Teams und SharePoint |
+| 11 | Intune |
+| 12 | Betrieb: Tenant-Check, Audit, MCP, Skills im Team verteilen |
+
 ## Schnellstart
 
 1. Repository herunterladen oder klonen.
