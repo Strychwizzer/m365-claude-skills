@@ -11,7 +11,7 @@ $root = Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..')
 . (Join-Path $root '.claude\skills\m365-verbinden\scripts\MceGraphHilfe.ps1')
 $a = Get-Content (Join-Path $Ordner 'auftrag.json') -Raw | ConvertFrom-Json
 $probleme = [System.Collections.Generic.List[string]]::new(); $hinweise = [System.Collections.Generic.List[string]]::new()
-$skus = Get-MceAlle -Uri 'v1.0/subscribedSkus'
+$skus = @(Get-MceAlle -Uri 'v1.0/subscribedSkus')
 function Sku($name) { $s = $skus | Where-Object skuPartNumber -eq $name; if (-not $s) { $probleme.Add("Lizenz $name gibt es im Tenant nicht.") }; $s }
 
 if ($a.Gruppe) {
@@ -19,7 +19,7 @@ if ($a.Gruppe) {
   if ($g.Count -ne 1) { throw "Gruppe '$($a.Gruppe)' gibt es $($g.Count)-mal." }
   $g = $g[0]
   if (-not $g.securityEnabled) { $probleme.Add('Gruppenbasierte Lizenzen gehen nur mit Sicherheitsgruppen oder Microsoft-365-Gruppen mit securityEnabled.') }
-  $mitglieder = Get-MceAlle -Uri "v1.0/groups/$($g.id)/transitiveMembers/microsoft.graph.user?`$select=id,displayName,accountEnabled,usageLocation,assignedLicenses&`$count=true" -Eventual
+  $mitglieder = @(Get-MceAlle -Uri "v1.0/groups/$($g.id)/transitiveMembers/microsoft.graph.user?`$select=id,displayName,accountEnabled,usageLocation,assignedLicenses&`$count=true" -Eventual)
   $ohneOrt = @($mitglieder | Where-Object { -not $_.usageLocation })
   if ($ohneOrt) { $hinweise.Add("$($ohneOrt.Count) Mitglied(er) ohne Nutzungsort. Für sie schlägt die Zuweisung fehl: $(($ohneOrt.displayName) -join ', ')") }
   $gesperrt = @($mitglieder | Where-Object { -not $_.accountEnabled })

@@ -11,11 +11,11 @@ $root = Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..')
 . (Join-Path $root '.claude\skills\m365-verbinden\scripts\MceGraphHilfe.ps1')
 New-Item -ItemType Directory -Force -Path $Ordner | Out-Null
 
-$rollen = @{}; Get-MceAlle -Uri 'v1.0/roleManagement/directory/roleDefinitions?$select=id,displayName,isBuiltIn' | ForEach-Object { $rollen[$_.id] = $_.displayName }
-$aktiv = Get-MceAlle -Uri 'v1.0/roleManagement/directory/roleAssignments?$expand=principal'
+$rollen = @{}; (Get-MceAlle -Uri 'v1.0/roleManagement/directory/roleDefinitions?$select=id,displayName,isBuiltIn') | ForEach-Object { $rollen[$_.id] = $_.displayName }
+$aktiv = @(Get-MceAlle -Uri 'v1.0/roleManagement/directory/roleAssignments?$expand=principal')
 $berechtigt = @()
 $pimHinweis = $null
-try { $berechtigt = Get-MceAlle -Uri 'v1.0/roleManagement/directory/roleEligibilitySchedules?$expand=principal' }
+try { $berechtigt = @(Get-MceAlle -Uri 'v1.0/roleManagement/directory/roleEligibilitySchedules?$expand=principal') }
 catch { $pimHinweis = "Berechtigte Rollen (PIM) nicht lesbar: $($_.Exception.Message)" }
 
 $zuweisungen = @(

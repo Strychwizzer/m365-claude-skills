@@ -12,7 +12,7 @@ $root = Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..')
 New-Item -ItemType Directory -Force -Path $Ordner | Out-Null
 
 $felder = 'id,displayName,mail,userPrincipalName,accountEnabled,createdDateTime,externalUserState,externalUserStateChangeDateTime,signInActivity,companyName'
-$gaeste = Get-MceAlle -Uri "v1.0/users?`$filter=userType eq 'Guest'&`$select=$felder&`$count=true&`$top=120" -Eventual
+$gaeste = @(Get-MceAlle -Uri "v1.0/users?`$filter=userType eq 'Guest'&`$select=$felder&`$count=true&`$top=120" -Eventual)
 
 $zeilen = foreach ($g in $gaeste) {
   $letzte = $g.signInActivity.lastSuccessfulSignInDateTime

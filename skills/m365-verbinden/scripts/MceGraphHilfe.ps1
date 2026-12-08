@@ -1,6 +1,7 @@
 <#
   Hilfsfunktionen für Leseskripte. Per Dot-Sourcing laden, nachdem Connect-MceGraph.ps1 gelaufen ist.
-  Get-MceAlle holt alle Seiten einer Graph-Abfrage (nur GET).
+  Get-MceAlle holt alle Seiten einer Graph-Abfrage (nur GET) und gibt die Einträge einzeln aus.
+  Für Zählungen immer @(...) verwenden.
 #>
 function Get-MceAlle {
   param([Parameter(Mandatory)][string]$Uri, [switch]$Eventual)
@@ -13,6 +14,7 @@ function Get-MceAlle {
     else { $ergebnis.Add($antwort) }
     $naechste = $antwort.'@odata.nextLink'
   }
-  ,$ergebnis
+  # Einzeln ausgeben, damit Pipeline, @() und .Count wie erwartet funktionieren
+  $ergebnis
 }
 function Get-MceTageSeit { param($Datum) if ($Datum) { [int]((Get-Date) - [datetime]$Datum).TotalDays } else { $null } }

@@ -15,7 +15,7 @@ New-Item -ItemType Directory -Force -Path $Ordner | Out-Null
 $preise = @{}; $pf = Join-Path $Ordner 'preise.json'
 if (Test-Path $pf) { (Get-Content $pf -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $preise[$_.Name] = [double]$_.Value } }
 
-$skus = Get-MceAlle -Uri 'v1.0/subscribedSkus'
+$skus = @(Get-MceAlle -Uri 'v1.0/subscribedSkus')
 $skuName = @{}; $skus | ForEach-Object { $skuName[$_.skuId] = $_.skuPartNumber }
 $produkte = foreach ($s in $skus) {
   [pscustomobject]@{ Produkt = $s.skuPartNumber; Status = $s.capabilityStatus; Gekauft = $s.prepaidUnits.enabled
@@ -23,7 +23,7 @@ $produkte = foreach ($s in $skus) {
     Frei = $s.prepaidUnits.enabled - $s.consumedUnits; AnwendesTyp = $s.appliesTo }
 }
 $felder = 'id,displayName,userPrincipalName,userType,accountEnabled,assignedLicenses,licenseAssignmentStates,signInActivity,createdDateTime'
-$nutzer = Get-MceAlle -Uri "v1.0/users?`$filter=assignedLicenses/`$count ne 0&`$select=$felder&`$count=true&`$top=120" -Eventual
+$nutzer = @(Get-MceAlle -Uri "v1.0/users?`$filter=assignedLicenses/`$count ne 0&`$select=$felder&`$count=true&`$top=120" -Eventual)
 
 $befunde = [System.Collections.Generic.List[object]]::new()
 function Befund($u, $art, $sku, $info) { $befunde.Add([pscustomobject]@{ Befund = $art; Name = $u.displayName; Upn = $u.userPrincipalName; Produkt = $sku; Info = $info; Preis = $preise[$sku] }) }
