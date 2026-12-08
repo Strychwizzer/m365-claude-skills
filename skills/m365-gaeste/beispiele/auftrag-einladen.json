@@ -1,0 +1,7 @@
+{
+  "Mail": "mce-test-gast@example.com",
+  "Anzeigename": "MCE-Test Gast",
+  "EinladungSenden": false,
+  "Weiterleitung": "https://myapplications.microsoft.com",
+  "Gruppen": [ "MCE-Claude-Test" ]
+}

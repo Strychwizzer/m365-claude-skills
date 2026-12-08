@@ -1,0 +1,6 @@
+{
+  "DirektEntfernen": [
+    { "Benutzer": "mce-test.onboarding@contoso.de", "Lizenz": "O365_w/o_Teams_Bundle_M5" }
+  ],
+  "Grund": "Gesperrtes Konto mit Lizenz laut Lizenzbericht"
+}

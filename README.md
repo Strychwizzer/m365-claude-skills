@@ -19,6 +19,10 @@ Claude Code führt PowerShell auf eurem Rechner aus, mit eurer Anmeldung und mit
 | `skills/m365-onboarding/` | Benutzer anlegen mit Manager, Gruppen, Lizenz und Temporary Access Pass | 4 |
 | `skills/m365-offboarding/` | Konto sperren, Sitzungen widerrufen, Lizenzen und Gruppen entziehen, mit Rückweg, ohne Löschen | 4 |
 | `skills/m365-gruppen-pflegen/` | Mitglieder und Besitzer pflegen, dynamische Gruppen anlegen | 4 |
+| `skills/m365-gaeste/` | Gästebericht mit inaktiven Gästen und offenen Einladungen, Gäste einladen und sperren | 5 |
+| `skills/m365-adminrollen/` | Bericht über Adminrollen mit PIM, phishing-resistenter MFA und letzter Anmeldung, nur lesen | 5 |
+| `skills/m365-lizenzbericht/` | Lizenzbericht mit Befunden je Konto, auf Wunsch mit eigenen Preisen, nur lesen | 6 |
+| `skills/m365-lizenzen-zuweisen/` | Lizenzen über Gruppen zuweisen und entfernen, doppelte direkte Zuweisungen entfernen | 6 |
 
 Weitere Skills folgen mit den nächsten Teilen der Serie.
 

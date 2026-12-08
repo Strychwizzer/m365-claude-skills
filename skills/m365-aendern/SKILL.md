@@ -38,6 +38,8 @@ Für diese Aufgaben gibt es eigene Skills mit fertigen Skripten. Nutze sie statt
 - Benutzer anlegen: `m365-onboarding`
 - Benutzer sperren und stilllegen: `m365-offboarding`
 - Gruppenmitglieder, Besitzer, dynamische Gruppen: `m365-gruppen-pflegen`
+- Gäste sperren und einladen: `m365-gaeste`
+- Lizenzen an Gruppen oder Benutzern ändern: `m365-lizenzen-zuweisen`
 
 ## Regeln
 - Keine Änderung ohne Ordner, Plan, Probelauf und Freigabe.

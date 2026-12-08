@@ -24,6 +24,11 @@ if ($u.UserPrincipalName -eq $ich) { $probleme.Add('Das ist das angemeldete Admi
 $mitglied = Get-MgUserTransitiveMemberOf -UserId $u.Id -All
 $rollen = @($mitglied | Where-Object { $_.AdditionalProperties.'@odata.type' -eq '#microsoft.graph.directoryRole' } | ForEach-Object { $_.AdditionalProperties.displayName })
 if ($rollen) { $probleme.Add("Der Benutzer hat Adminrollen ($($rollen -join ', ')). Konten mit Adminrollen bearbeitet ein Mensch.") }
+# Schutz 3: berechtigte Rollen aus Privileged Identity Management (seit Teil 5)
+try {
+  $pim = Invoke-MgGraphRequest -Method GET -OutputType PSObject -Uri "https://graph.microsoft.com/v1.0/roleManagement/directory/roleEligibilitySchedules?`$filter=principalId eq '$($u.Id)'"
+  if (@($pim.value).Count) { $probleme.Add("Der Benutzer ist für $(@($pim.value).Count) Adminrolle(n) über PIM berechtigt. Solche Konten bearbeitet ein Mensch.") }
+} catch { $hinweise.Add('Berechtigte Rollen (PIM) konnten nicht gelesen werden. Bitte im Entra Admin Center prüfen.') }
 
 # Gruppen: nur direkte, statische Mitgliedschaften lassen sich entfernen
 $direkt = Get-MgUserMemberOf -UserId $u.Id -All | Where-Object { $_.AdditionalProperties.'@odata.type' -eq '#microsoft.graph.group' }
