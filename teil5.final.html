@@ -1,0 +1,254 @@
+<!-- wp:paragraph {"className":"mce-lead"} -->
+<p class="mce-lead">Gäste und Adminrollen sammeln sich in jedem Tenant über die Jahre an. Ein Projekt endet, das Gastkonto bleibt. Jemand bekommt für eine Migration Global Administrator, und niemand nimmt die Rolle wieder weg. In diesem Teil bekommt Claude Code zwei Skills, die genau das sichtbar machen: einen für Gäste, der auch einladen und sperren kann, und einen reinen Lesebericht für Adminrollen. Getestet haben wir beide im Demo-Tenant, inklusive eines Skriptfehlers, den Claude selbst gefunden hat.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":1154,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/m365claude-t5-gastlebenszyklus.webp" alt="Lebenszyklus eines Gastkontos mit Claude Code: einladen, Bericht, sperren, löschen durch einen Menschen" class="wp-image-1154"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Vorausgesetzt sind die Einrichtung aus <a href="https://makecloudeasy.de/claude-code-einrichten-microsoft-365-teil-2/">Teil 2</a>, der Änderungsablauf aus <a href="https://makecloudeasy.de/aenderungen-mit-claude-code-microsoft-365-teil-3/">Teil 3</a> und die Skills aus <a href="https://makecloudeasy.de/onboarding-offboarding-claude-code-microsoft-365-teil-4/">Teil 4</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Zwei neue Skills</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Skill</th><th>Aufgabe</th><th>Ändert den Tenant?</th></tr></thead><tbody><tr><td><code>m365-gaeste</code></td><td>Gästebericht mit inaktiven Gästen und offenen Einladungen, Gäste einladen, Gäste sperren</td><td>ja, mit Plan, Probelauf und Freigabe</td></tr><tr><td><code>m365-adminrollen</code></td><td>Wer hat welche Rolle, aktiv oder über PIM berechtigt, mit welcher MFA, wann zuletzt angemeldet</td><td>nein, nur lesen</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Für den Bericht reicht die Lese-App aus Teil 2. Sie hat mit <code>AuditLog.Read.All</code> und <code>RoleManagement.Read.Directory</code> schon alles, was für die letzte Anmeldung, die registrierten Methoden und die PIM-Zuweisungen nötig ist. Die App für Änderungen bekommt ein neues delegiertes Recht: <code>User.Invite.All</code> für Einladungen. Die Schreibsitzung öffnet ihr wie gewohnt selbst:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>pwsh -NoProfile -File .claude/skills/m365-aendern/scripts/Connect-MceGraphAendern.ps1 -Scopes User.ReadWrite.All,Group.ReadWrite.All,LicenseAssignment.ReadWrite.All,User.Invite.All</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Gästebericht: wer ist noch aktiv?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Der Bericht liest alle Gastkonten mit ihrer letzten Anmeldung und dem Status der Einladung. Als inaktiv gilt ein Gast ohne Anmeldung seit 90 Tagen, als offen eine Einladung, die nach 30 Tagen noch nicht angenommen ist. Beide Grenzen lassen sich beim Aufruf ändern. Die 90 Tage sind auch der Standard im <a href="https://learn.microsoft.com/entra/identity/users/clean-up-stale-guest-accounts" target="_blank" rel="noopener">Bericht für inaktive Gäste in Microsoft Entra ID Governance</a>. Den gibt es nur mit einer Lizenz für ID Governance oder die Entra Suite. Der Skill kommt mit der Lese-App aus.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Welche Gäste haben wir, und welche sind seit 90 Tagen nicht aktiv?</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Vor dem Start hat Claude Code eine Rückfrage gestellt: Der Befehl startet einen weiteren PowerShell-Prozess, den Claude Code nicht vorab prüfen kann. Die Rückfrage ist richtig, ihr seht dort den genauen Aufruf.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":1145,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/m365claude-t5-01-gaeste-rueckfrage.webp" alt="Claude Code fragt vor dem Start des Gästeberichts nach, weil ein weiterer PowerShell-Prozess startet" class="wp-image-1145"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Im Demo-Tenant gab es drei Gäste. Zwei hatten sich seit mehr als 90 Tagen nicht angemeldet, eine Einladung war seit 42 Tagen offen. Claude hat außerdem gemerkt, dass die Zusammenfassung im Terminal leer blieb, während die JSON-Datei die richtigen Zahlen enthielt. Der Fehler ist in der Version zum Download behoben.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":1146,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/m365claude-t5-02-gaeste-bericht.webp" alt="Gästebericht von Claude Code mit inaktiven Gästen und offener Einladung, Namen maskiert" class="wp-image-1146"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Unter dem Bericht schlug Claude Code den nächsten Prompt vor: die beiden inaktiven Gäste sperren. Den haben wir bewusst nicht übernommen, denn das waren echte Kolleginnen und Kollegen. Ein vorgeschlagener Prompt ist bequem, ersetzt aber nicht den Blick darauf, wen er betrifft. Für den Test haben wir einen eigenen Testgast angelegt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Einen Gast einladen</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Der Skill lädt Gäste über die <a href="https://learn.microsoft.com/graph/api/resources/invitation" target="_blank" rel="noopener">Einladungs-API von Microsoft Graph</a> ein. Mit <code>"EinladungSenden": false</code> geht keine Mail raus. Den Einlösungslink findet ihr dann am Gast im Entra Admin Center und schickt ihn auf eurem eigenen Weg. Der Auftrag:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>{
+  &quot;Mail&quot;: &quot;mce-test-gast@example.com&quot;,
+  &quot;Anzeigename&quot;: &quot;MCE-Test Gast&quot;,
+  &quot;EinladungSenden&quot;: false,
+  &quot;Weiterleitung&quot;: &quot;https://myapplications.microsoft.com&quot;,
+  &quot;Gruppen&quot;: [ &quot;MCE-Claude-Test&quot; ]
+}</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Im Ist-Stand prüft das Skript, ob es zur Adresse schon ein Konto gibt und ob die Gruppen eindeutig sind. Gruppen mit Adminrollen lehnt es ab.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":1148,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/m365claude-t5-04-einladen-plan.webp" alt="Plan und Probelauf für die Einladung eines Testgasts" class="wp-image-1148"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Ein echter Fehler: 403 bei der Einladung</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Für den ersten Versuch hatten wir eine Adresse mit example.com genommen. Entra hat die Einladung mit „403 Guest invitations not allowed for your company“ abgelehnt. Claude hat gestoppt, mit der Lese-App bestätigt, dass kein Konto entstanden ist, und das Protokoll auf „abgebrochen“ gesetzt. Danach hat es die Einstellungen für externe Zusammenarbeit gelesen. Einladen durften alle, und es gab keine Domain-Einschränkung. Claude hat die Ursache deshalb nur als Vermutung genannt: Entra könnte die reservierte Domain example.com ablehnen. Dazu kamen zwei Wege zur Auswahl. Die genaue Ursache haben wir nicht geklärt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":1149,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/m365claude-t5-05-einladen-403.webp" alt="Einladung scheitert mit 403, Claude Code stoppt, prüft den Stand und schlägt zwei Wege vor" class="wp-image-1149"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Mit einer echten Adresse aus unserer eigenen Organisation lief die Einladung durch. Der Gast hat den Status <code>PendingAcceptance</code>, bis er die Einladung einlöst. So beschreibt es auch die <a href="https://learn.microsoft.com/entra/external-id/redemption-experience" target="_blank" rel="noopener">Dokumentation zur Einlösung</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":1150,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/m365claude-t5-07-einladen-ergebnis.webp" alt="Gast eingeladen und Mitglied der Testgruppe, geprüft mit der Lese-App" class="wp-image-1150"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Einen Gast sperren</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Sperren heißt beim Skill: Anmeldung sperren und alle Sitzungen widerrufen. Gelöscht wird nichts, der Gast bleibt Mitglied seiner Gruppen. Mit <code>-Rueckweg</code> ist er wieder entsperrt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Sperr den Gast MCE-Test Gast.</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:image {"id":1151,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/m365claude-t5-08-sperren-plan.webp" alt="Plan zum Sperren des Testgasts mit Hinweis auf den Rückweg" class="wp-image-1151"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:image {"id":1152,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/m365claude-t5-09-sperren-ergebnis.webp" alt="Gast gesperrt, Sitzungen widerrufen, Konto bleibt bestehen" class="wp-image-1152"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Für regelmäßiges Aufräumen hat Microsoft mit <a href="https://learn.microsoft.com/entra/identity/users/clean-up-stale-guest-accounts" target="_blank" rel="noopener">Access Reviews</a> ein eigenes Werkzeug. Dort sperrt eine Überprüfung abgelehnte Gäste für 30 Tage und löscht sie danach. Wer diese Lizenz hat, sollte das nutzen. Der Skill ist für Tenants ohne ID Governance und für die schnelle Frage zwischendurch gedacht.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Adminrollen: wer darf was?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Der zweite Skill liest alle Rollenzuweisungen, aktive und über <a href="https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-configure" target="_blank" rel="noopener">Privileged Identity Management</a> berechtigte. Für jede Person kommen die registrierten Anmeldemethoden und die letzte Anmeldung dazu. Daraus leitet der Bericht Befunde ab. Jede Prüfung beruht auf einer Empfehlung aus Microsoft Learn:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":1153,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/m365claude-t5-adminpruefung.webp" alt="Was der Adminrollen-Bericht prüft: Global Admins, Notfallkonten, phishing-resistente MFA, PIM, inaktive Konten, Zahl der Zuweisungen" class="wp-image-1153"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Prüfung</th><th>Empfehlung von Microsoft</th></tr></thead><tbody><tr><td>Zahl der Global Administrators</td><td>weniger als fünf Personen, <a href="https://learn.microsoft.com/entra/identity/role-based-access-control/best-practices#5-limit-the-number-of-global-administrators-to-less-than-5" target="_blank" rel="noopener">Best practices for Microsoft Entra roles</a></td></tr><tr><td>Notfallkonten</td><td>zwei Cloud-Konten, dauerhaft Global Administrator, keiner Person zugeordnet, <a href="https://learn.microsoft.com/entra/identity/role-based-access-control/security-emergency-access" target="_blank" rel="noopener">Manage emergency access accounts</a></td></tr><tr><td>MFA der Admins</td><td>phishing-resistente MFA per Richtlinie für bedingten Zugriff, <a href="https://learn.microsoft.com/entra/identity/conditional-access/policy-admin-phish-resistant-mfa" target="_blank" rel="noopener">Require phishing-resistant MFA for administrators</a></td></tr><tr><td>Dauerhafte Rollen</td><td>Just-in-time-Zugriff über PIM statt dauerhafter Zuweisung, <a href="https://learn.microsoft.com/entra/identity/role-based-access-control/best-practices" target="_blank" rel="noopener">Best practices for Microsoft Entra roles</a></td></tr><tr><td>Privilegierte Zuweisungen</td><td>weniger als zehn, <a href="https://learn.microsoft.com/entra/identity/role-based-access-control/privileged-roles-permissions" target="_blank" rel="noopener">Privileged roles and permissions</a></td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Als phishing-resistent zählt das Skript Passkeys (FIDO2), Windows Hello for Business und zertifikatbasierte Anmeldung. Die Liste steht im Skript und lässt sich anpassen. Ob ein Notfallkonto existiert, kann das Skript nicht sicher erkennen, weil es nicht am Namen hängt. Es meldet nur, wenn weniger als zwei Konten dauerhaft Global Administrator sind.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Wer hat bei uns welche Adminrolle? Prüf auch PIM und MFA.</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Claude findet einen Fehler im eigenen Skript</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Der erste Lauf meldete null Global Administrators. Claude hat das nicht einfach weitergegeben. Es hat die Rohdaten gelesen, gesehen, dass die Spalte „Rolle“ leer war, die Ursache in Zeile 14 des Skripts gefunden und den Bericht neu erstellt. Den alten Ordner hat es ausdrücklich als ungültig markiert.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Die eigentliche Ursache lag eine Ebene tiefer, in der Hilfsfunktion <code>Get-MceAlle</code> aus Teil 2. Sie gab die gelesene Liste als ein einziges Objekt zurück. Damit war <code>.Count</code> immer 1, und die Rollennamen ließen sich nicht zuordnen. Wir haben die Funktion korrigiert, alle Aufrufer prüfen jetzt mit <code>@()</code>:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>function Get-MceAlle {
+  # ... alle Seiten über @odata.nextLink lesen ...
+  # Einzeln ausgeben, damit Pipeline, @() und .Count wie erwartet funktionieren
+  $ergebnis
+}
+$aktiv = @(Get-MceAlle &#x27;v1.0/roleManagement/directory/roleAssignments?$expand=principal&#x27;)</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:image {"id":1147,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/m365claude-t5-03-adminrollen.webp" alt="Adminrollen-Bericht mit Befunden und Empfehlungen von Microsoft, Namen maskiert" class="wp-image-1147"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Das Ergebnis aus dem Demo-Tenant ist ziemlich typisch für einen Tenant, in dem viele Leute testen:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>10 aktive Global Administrators: 9 Personen und ein Service Principal. Empfohlen sind weniger als fünf.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>4 Adminkonten ohne phishing-resistente Methode, 3 davon ohne Anmeldung seit 324, 519 und 1037 Tagen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>PIM wird kaum genutzt: 3 von 169 Zuweisungen sind berechtigt. Bei zwei Personen ist dieselbe Rolle zusätzlich dauerhaft aktiv, damit hat PIM keine Wirkung.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>125 Zuweisungen gehen an Partnergruppen über GDAP. Ob die noch nötig sind, prüft ihr in der GDAP-Beziehung im Partner Center.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Geändert hat Claude nichts. Rollen ändert bei uns ein Mensch im Entra Admin Center unter ID Governance und Privileged Identity Management. Das steht so im Skill, und Claude hat am Ende genau diesen Weg genannt. Ein Skill, der Adminrollen entzieht, kann im schlimmsten Fall den letzten Global Administrator treffen. Diesen Fehler wollen wir nicht in einem Skript haben.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Das Offboarding prüft jetzt PIM</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>In <a href="https://makecloudeasy.de/onboarding-offboarding-claude-code-microsoft-365-teil-4/">Teil 4</a> hatten wir als Grenze genannt, dass das Offboarding nur aktive Adminrollen erkennt. Das ist jetzt behoben. Das Ist-Stand-Skript fragt zusätzlich die berechtigten Rollen ab und verweigert das Offboarding auch dann:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code># Schutz 3: berechtigte Rollen aus Privileged Identity Management (seit Teil 5)
+$pim = Invoke-MgGraphRequest -Method GET -OutputType PSObject -Uri &quot;https://graph.microsoft.com/v1.0/roleManagement/directory/roleEligibilitySchedules?`$filter=principalId eq &#x27;$($u.Id)&#x27;&quot;
+if (@($pim.value).Count) { $probleme.Add(&quot;Der Benutzer ist für $(@($pim.value).Count) Adminrolle(n) über PIM berechtigt. Solche Konten bearbeitet ein Mensch.&quot;) }</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Wo die Grenzen liegen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Die letzte Anmeldung liefert Microsoft Graph über <code>signInActivity</code>. Laut <a href="https://learn.microsoft.com/troubleshoot/entra/entra-id/users-groups-entra-apis/b2c-or-tenant-premium-license-sign-in-activities" target="_blank" rel="noopener">Microsoft</a> braucht das Microsoft Entra ID P1 oder P2 sowie <code>AuditLog.Read.All</code> und <code>Directory.Read.All</code>.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>„Inaktiv“ heißt nur: keine Anmeldung in diesem Tenant. Ein Gast kann trotzdem über einen geteilten Link arbeiten, ein Adminkonto kann von einem Dienst genutzt werden. Prüft jeden Befund, bevor ihr sperrt.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Der Adminrollen-Bericht liest Rollen in Microsoft Entra ID. Rollen in Azure-Abonnements, Exchange-Rollengruppen und Rechte in Defender oder Purview sieht er nicht.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Gäste und Adminkonten löscht weiterhin ein Mensch, nach eurer Frist.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Download</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><a href="https://makecloudeasy.de/wp-content/uploads/2026/12/m365-claude-teil5-projektvorlage.zip">Projektvorlage Stand Teil 5 (ZIP)</a>: CLAUDE.md, settings.json mit Hook, alle Skills bis Teil 5, Setup-Skripte</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://makecloudeasy.de/wp-content/uploads/2026/12/m365-claude-skills-teil5.zip">Nur die Skills aus Teil 5 (ZIP)</a>: m365-gaeste, m365-adminrollen, dazu die korrigierte Hilfsfunktion und das Offboarding mit PIM-Prüfung</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Alles auch auf GitHub: <a href="https://github.com/Strychwizzer/m365-claude-skills" target="_blank" rel="noopener">Strychwizzer/m365-claude-skills</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Alle Dateien stehen unter der MIT-Lizenz.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Weiterlesen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Im nächsten Teil geht es um Lizenzen: ein Lizenzbericht mit Befunden und Lizenzen, die über Gruppen kommen statt einzeln zugewiesen. Die Grundlagen der Serie stehen in <a href="https://makecloudeasy.de/microsoft-365-mit-claude-verwalten-teil-1-grundlagen/">Teil 1</a>.</p>
+<!-- /wp:paragraph -->

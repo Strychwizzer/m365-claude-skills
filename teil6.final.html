@@ -1,0 +1,194 @@
+<!-- wp:paragraph {"className":"mce-lead"} -->
+<p class="mce-lead">Lizenzen kosten jeden Monat Geld, auch wenn niemand sie nutzt. Typische Fälle sind Konten, an denen sich seit Monaten niemand angemeldet hat, gesperrte Konten mit E5 und Lizenzen, die doppelt zugewiesen sind, einmal direkt und einmal über eine Gruppe. In diesem Teil bekommt Claude Code einen Lizenzbericht, der solche Fälle findet, und einen Skill, der Lizenzen über Gruppen zuweist, mit Probelauf, Freigabe und Rückweg.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":1160,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/m365claude-t6-befunde.webp" alt="Welche Befunde der Lizenzbericht von Claude Code meldet" class="wp-image-1160"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Vorausgesetzt sind die Einrichtung aus <a href="https://makecloudeasy.de/claude-code-einrichten-microsoft-365-teil-2/">Teil 2</a>, der Änderungsablauf aus <a href="https://makecloudeasy.de/aenderungen-mit-claude-code-microsoft-365-teil-3/">Teil 3</a> und die korrigierte Hilfsfunktion aus <a href="https://makecloudeasy.de/gaeste-adminrollen-claude-code-microsoft-365-teil-5/">Teil 5</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Zwei neue Skills</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Skill</th><th>Aufgabe</th><th>Ändert den Tenant?</th></tr></thead><tbody><tr><td><code>m365-lizenzbericht</code></td><td>gekaufte und verbrauchte Lizenzen je Produkt, Befunde je Konto, auf Wunsch mit euren Preisen</td><td>nein, nur lesen</td></tr><tr><td><code>m365-lizenzen-zuweisen</code></td><td>Lizenz an eine Gruppe hängen oder davon entfernen, direkte Zuweisungen entfernen</td><td>ja, mit Plan, Probelauf und Freigabe</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Der Bericht läuft mit der Lese-App. Für Änderungen hat die App für Änderungen seit Teil 4 schon <code>LicenseAssignment.ReadWrite.All</code>. Neue Rechte braucht dieser Teil nicht.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Der Lizenzbericht</h2>
+<!-- /wp:heading -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Mach mir einen Lizenzbericht. Inaktiv heißt bei uns 60 Tage ohne Anmeldung.</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Das Skript liest alle Produkte im Tenant und alle Konten mit Lizenz, mit letzter Anmeldung, Status und Herkunft jeder Lizenz. Daraus entstehen drei Dateien: eine Liste der Produkte, eine Liste der Konten mit Befund und eine Zusammenfassung als JSON. Die Befunde:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Befund</th><th>Was dahinter steckt</th></tr></thead><tbody><tr><td>Gesperrtes Konto mit Lizenz</td><td>Die Lizenz wird verbraucht, obwohl sich niemand anmelden kann.</td></tr><tr><td>Nie angemeldet</td><td>Konto mit Lizenz ohne eine einzige Anmeldung.</td></tr><tr><td>Inaktiv</td><td>keine Anmeldung seit der eingestellten Zahl von Tagen</td></tr><tr><td>Direkt und über Gruppe</td><td>dieselbe Lizenz zweimal, die direkte Zuweisung kann oft entfallen</td></tr><tr><td>Fehler bei Zuweisung</td><td>Entra konnte eine Gruppenlizenz nicht zuweisen.</td></tr><tr><td>Gast mit Lizenz</td><td>Gastkonto mit eigener Lizenz</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:image {"id":1155,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/m365claude-t6-01-lizenzbericht.webp" alt="Lizenzbericht von Claude Code mit Produkten und Befunden, Namen maskiert" class="wp-image-1155"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Im Demo-Tenant hatten 67 Konten eine Lizenz. 11 waren inaktiv, 20 hatten sich nie angemeldet, eines war gesperrt und verbrauchte weiter eine E5-Lizenz. Bei fünf Personen kam Windows 365 doppelt, direkt und über eine Gruppe.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Drei Dinge in Claudes Zusammenfassung fanden wir gut:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Kostenlose Lizenzen und Testlizenzen wie <code>FLOW_FREE</code> oder <code>POWERAPPS_DEV</code> haben große Kontingente. Claude hat dazugeschrieben, dass ihre vielen freien Lizenzen nichts bedeuten.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>„Nie angemeldet“ und „inaktiv“ können auch Dienst-, Raum- oder Postfachkonten sein. Claude hat empfohlen, jeden Fall einzeln zu prüfen, bevor ihr Lizenzen entzieht.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Das Skript kennt keine Preise. Claude hat gefragt, was eine Lizenz bei euch im Monat kostet, und keine Zahl geschätzt. Mit einer <code>preise.json</code> rechnet der Bericht Einsparungen in Euro aus.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Lizenzen über Gruppen zuweisen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Microsoft empfiehlt, Lizenzen über Gruppen zuzuweisen statt einzeln am Benutzer. Mit einer <a href="https://learn.microsoft.com/entra/architecture/ops-guide-iam#assignment-to-apps-and-resources" target="_blank" rel="noopener">dynamischen Gruppe</a> bekommt jedes Konto, das die Regel erfüllt, die Lizenz automatisch. Wer die Abteilung wechselt, verliert sie wieder. Der Skill <code>m365-lizenzen-zuweisen</code> arbeitet mit einem Auftrag:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>{
+  &quot;Gruppe&quot;: &quot;MCE-Test Abteilung&quot;,
+  &quot;LizenzHinzufuegen&quot;: &quot;O365_w/o_Teams_Bundle_M5&quot;,
+  &quot;DeaktivierteDienste&quot;: [],
+  &quot;LizenzEntfernen&quot;: &quot;&quot;
+}</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Mit <code>DeaktivierteDienste</code> schaltet ihr einzelne Dienste der Lizenz ab, zum Beispiel Exchange, wenn das Postfach noch on-premises liegt. Vor der Änderung prüft das Ist-Stand-Skript, ob genug Lizenzen frei sind, ob alle Mitglieder einen Nutzungsort haben und ob gesperrte Konten in der Gruppe sind. Schlägt eine Prüfung fehl, verweigert das Änderungsskript die Ausführung:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>if (-not $g.securityEnabled) { $probleme.Add(&#x27;Gruppenbasierte Lizenzen gehen nur mit Sicherheitsgruppen oder Microsoft-365-Gruppen mit securityEnabled.&#x27;) }
+# ...
+if ($bedarf -gt $frei) { $probleme.Add(&quot;Es werden $bedarf Lizenzen gebraucht, frei sind $frei.&quot;) }</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Für den Test haben wir die dynamische Gruppe „MCE-Test Abteilung“ aus Teil 4 genommen:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Gib der Gruppe MCE-Test Abteilung die Lizenz Microsoft 365 E5 ohne Teams.</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Im Plan stand ein Punkt, den wir selbst übersehen hätten: Das einzige Mitglied ist das gesperrte Konto aus dem Offboarding in Teil 4. Die Lizenz würde also sofort für ein Konto verbraucht, mit dem sich niemand anmelden kann. Für den Test war das in Ordnung, in einem echten Tenant wäre das ein Grund, die Regel der Gruppe zu ändern.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":1156,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/m365claude-t6-02-gruppe-plan.webp" alt="Plan für eine Gruppenlizenz mit Hinweis auf das gesperrte Mitglied" class="wp-image-1156"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Entra verteilt im Hintergrund</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Direkt nach der Freigabe hatte die Gruppe die Lizenz, das Mitglied noch nicht. <a href="https://learn.microsoft.com/microsoft-365/admin/manage/manage-group-licenses" target="_blank" rel="noopener">Gruppenbasierte Lizenzen</a> verteilt Entra im Hintergrund. Fehler tauchen deshalb nicht sofort auf, Entra schreibt sie später an den Benutzer. Claude hat dafür im Hintergrund eine zweite Prüfung gestartet und das Protokoll erst danach auf „ausgeführt“ gesetzt. Nach wenigen Minuten waren 50 statt 49 Lizenzen verbraucht, ohne Fehler.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":1157,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/m365claude-t6-03-gruppe-ergebnis.webp" alt="Lizenz an der Gruppe, Verteilung an das Mitglied läuft noch" class="wp-image-1157"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:image {"id":1161,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/m365claude-t6-gruppenlizenz.webp" alt="Ablauf einer Gruppenlizenz mit Claude Code: prüfen, zuweisen, verteilen, Rückweg" class="wp-image-1161"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Der Rückweg</h3>
+<!-- /wp:heading -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Entferne die Lizenz wieder von der Gruppe MCE-Test Abteilung.</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Auch der Rückweg lief mit Plan, Probelauf und Freigabe. Claude hat den Stand vor dem Rückweg in einer eigenen Datei gesichert und darauf hingewiesen, dass die Daten des Kontos nach dem Entzug erhalten bleiben. Laut <a href="https://learn.microsoft.com/microsoft-365/admin/manage/assign-licenses-to-users#what-happens-to-a-users-data-when-you-remove-their-license" target="_blank" rel="noopener">Microsoft</a> hält Exchange Online die Daten nach dem Entzug 30 Tage vor, danach werden sie gelöscht. Dateien in OneDrive bleiben erhalten, solange das Konto nicht gelöscht wird.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":1158,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/m365claude-t6-04-rueckweg-plan.webp" alt="Plan für den Rückweg mit Hinweis auf die Aufbewahrung der Daten" class="wp-image-1158"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Der Entzug läuft ebenfalls im Hintergrund. Direkt danach hatte die Gruppe keine Lizenz mehr, das Mitglied noch schon. Zwei Minuten später bestätigte die Prüfung mit der Lese-App den alten Stand: wieder 49 von 100.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":1159,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/m365claude-t6-06-rueckweg-geprueft.webp" alt="Rückweg abgeschlossen und mit der Lese-App bestätigt" class="wp-image-1159"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Doppelte Zuweisungen aufräumen</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Für die doppelten Windows-365-Lizenzen aus dem Bericht kennt der Skill eine zweite Art von Auftrag: Er entfernt eine direkt zugewiesene Lizenz, aber nur, wenn dieselbe Lizenz auch über eine Gruppe kommt. Kommt sie nur direkt, verweigert das Ist-Stand-Skript den Auftrag. Microsoft weist in den <a href="https://learn.microsoft.com/entra/identity/users/licensing-powershell-graph-examples" target="_blank" rel="noopener">PowerShell-Beispielen zu Gruppenlizenzen</a> darauf hin, vorher zu prüfen, ob die direkte Lizenz mehr Dienste aktiviert als die über die Gruppe. Das gehört bei uns in den Plan, bevor ihr freigebt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Wo die Grenzen liegen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Gruppenbasierte Lizenzen gehen nur mit Sicherheitsgruppen oder Microsoft-365-Gruppen, bei denen <code>securityEnabled</code> gesetzt ist.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Ohne Nutzungsort nimmt Entra bei Gruppenlizenzen den Standort des Tenants. Einige Dienste sind nicht in allen Ländern verfügbar. Die <a href="https://learn.microsoft.com/microsoft-365/admin/manage/manage-group-licenses#group-based-licensing-errors" target="_blank" rel="noopener">Fehlerliste von Microsoft</a> nennt das und weitere typische Ursachen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Der Bericht zählt Lizenzen. Ob jemand eine Lizenz wirklich braucht, weil er etwa nur Teams nutzt, beantwortet er nicht.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Abonnements kündigen oder Lizenzen nachkaufen geht nicht über diese Skills. Das bleibt im Microsoft 365 Admin Center oder beim Partner.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Download</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><a href="https://makecloudeasy.de/wp-content/uploads/2026/12/m365-claude-teil6-projektvorlage.zip">Projektvorlage Stand Teil 6 (ZIP)</a>: CLAUDE.md, settings.json mit Hook, alle Skills bis Teil 6, Setup-Skripte</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://makecloudeasy.de/wp-content/uploads/2026/12/m365-claude-skills-teil6.zip">Nur die Skills aus Teil 6 (ZIP)</a>: m365-lizenzbericht, m365-lizenzen-zuweisen</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Alles auch auf GitHub: <a href="https://github.com/Strychwizzer/m365-claude-skills" target="_blank" rel="noopener">Strychwizzer/m365-claude-skills</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Alle Dateien stehen unter der MIT-Lizenz.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Weiterlesen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Im nächsten Teil geht es um Conditional Access und MFA: Richtlinien lesen, Lücken finden und neue Richtlinien zuerst im Modus „Nur Bericht“ anlegen. Die Grundlagen der Serie stehen in <a href="https://makecloudeasy.de/microsoft-365-mit-claude-verwalten-teil-1-grundlagen/">Teil 1</a>.</p>
+<!-- /wp:paragraph -->
