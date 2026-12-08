@@ -45,6 +45,6 @@ $bericht = [ordered]@{
   Kandidaten = @($zeilen | Where-Object Befund | Select-Object Anzeigename, Mail, Id, Status, TageSeitAnmeldung, Befund)
 }
 $bericht | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $Ordner 'gaeste-bericht.json') -Encoding UTF8
-$bericht | Select-Object Zeit, Gaeste, Aktiv, Gesperrt, EinladungOffen, MitBefund | ConvertTo-Json
+[pscustomobject]$bericht | Select-Object Zeit, Gaeste, Aktiv, Gesperrt, EinladungOffen, MitBefund | ConvertTo-Json
 "Kandidaten (max. 25):"
 $bericht.Kandidaten | Select-Object -First 25 | Format-Table Anzeigename, Status, TageSeitAnmeldung, Befund -AutoSize | Out-String -Width 200

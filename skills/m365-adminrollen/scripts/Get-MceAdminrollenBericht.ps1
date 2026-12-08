@@ -68,6 +68,6 @@ $bericht = [ordered]@{
   Befunde = @($zeilen | Where-Object Befund | Select-Object Rolle, Art, Name, Upn, Befund)
 }
 $bericht | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $Ordner 'adminrollen-bericht.json') -Encoding UTF8
-$bericht | Select-Object Zeit, Zuweisungen, Aktiv, BerechtigtPim, Personen, GlobalAdminsAktiv, GlobalAdminsBerechtigt, Hinweise | ConvertTo-Json
+[pscustomobject]$bericht | Select-Object Zeit, Zuweisungen, Aktiv, BerechtigtPim, Personen, GlobalAdminsAktiv, GlobalAdminsBerechtigt, Hinweise | ConvertTo-Json
 "Befunde:"
 $bericht.Befunde | Format-Table Rolle, Art, Name, Befund -AutoSize | Out-String -Width 220
