@@ -1,0 +1,261 @@
+<!-- wp:paragraph {"className":"mce-lead"} -->
+<p class="mce-lead">In <a href="https://makecloudeasy.de/microsoft-perception-security-agenten-defender/">unserem Artikel zu Microsoft Perception</a> ging es um die Agenten, die Voraussetzungen und die Kosten. Offen blieb, wie ein Team Perception im Alltag betreibt. Dazu hat Microsoft jetzt einen eigenen Operations Guide auf Microsoft Learn veröffentlicht und ihn Anfang Dezember im <a href="https://techcommunity.microsoft.com/blog/perception-blog/from-first-alert-to-verified-outcome-how-to-operationalize-microsoft-perception/4580424" target="_blank" rel="noopener">Perception Blog</a> vorgestellt. Hier steht, was ihr vor dem Start klären müsst, wie die erste Woche aussieht, wer was prüft und an welchen Kennzahlen ihr den Nutzen messt, wenn ihr Microsoft Perception einführt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Eine Einschränkung vorweg, die Microsoft selbst macht: Laufrhythmus, Zuständige, Stichprobengrößen und Prüfziele im Guide sind Empfehlungen. Im Produkt lässt sich davon nichts einstellen. Die Ausgaben der Agenten können falsch sein. Microsoft rät deshalb, vor jeder Entscheidung die Belege zu prüfen (<a href="https://learn.microsoft.com/en-us/security/agentic-security/operations/overview" target="_blank" rel="noopener">Microsoft Learn: Microsoft Perception operations guide</a>).</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was sich gegenüber unserem ersten Artikel ändert</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Im ersten Artikel hatten wir empfohlen, den Triage Agent zuerst von Hand auf ausgewählte Alerts loszulassen und erst danach zu automatisieren. Der Operations Guide sieht das anders. Microsoft empfiehlt, den Triage Agent ab dem ersten Tag auf alle unterstützten Alerttypen zu schalten, die eure Lizenzen abdecken, und nicht Alerttyp für Alerttyp zu erweitern. Gleichzeitig sollen die Kontrollen laufen: Stichproben in jeder Schicht und ein klarer Weg, einen einzelnen Alerttyp wieder herauszunehmen (<a href="https://learn.microsoft.com/en-us/security/agentic-security/perception-soc-quickstart" target="_blank" rel="noopener">Microsoft Learn: Operations quickstart</a>).</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Der Grund steht im Guide: Der Triage Agent löst Fehlalarme auf allen ausgewählten Alerttypen selbst auf. Ein Modus, in dem er nur empfiehlt, ist nicht dokumentiert. Fehler fangt ihr deshalb über die Stichproben ab (<a href="https://learn.microsoft.com/en-us/security/agentic-security/operations/supervise-and-measure#keep-people-in-control-at-scale" target="_blank" rel="noopener">Microsoft Learn: Keep people in control at scale</a>).</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Die Reihenfolge beim Einführen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:image {"id":IMGID:reihenfolge,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:reihenfolge" alt="Reihenfolge beim Einführen von Microsoft Perception: klären, Alarme, Bedrohungen, Angriffsfläche, Protect against a threat" class="wp-image-IMGID:reihenfolge"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Microsoft beginnt im SOC und erweitert dann schrittweise (<a href="https://learn.microsoft.com/en-us/security/agentic-security/operations/plan-operating-model#run-each-entry-flow" target="_blank" rel="noopener">Microsoft Learn: Plan and operationalize Perception</a>):</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li>Arbeit ausgehend von Alarmen mit dem Triage Agent und dem Attack Investigation Agent.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Arbeit ausgehend von Bedrohungen mit dem Threat Intelligence Agent und dem Detection Authoring Agent.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Arbeit an der Angriffsfläche mit dem Recon Agent und dem Posture Prioritization Agent. Damit reicht Perception über das SOC hinaus zu den Teams für Exposure und zu den Verantwortlichen der Dienste.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Das vollständige Playbook „Protect against a threat“, sobald die Teams bereit sind, die jeweils einen Teil davon verantworten.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Dazu kommen zwei Einstiege ohne feste Reihenfolge: Threat Hunting, das eine Hypothese prüft, und Validierung, die nachweist, dass ein Fix oder eine neue Erkennungsregel wirkt. Für jeden Einstieg legt der Guide fest, wer zuständig ist und wann die Arbeit erledigt ist:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Einstieg</th><th>Zuständig</th><th>Erledigt, wenn</th></tr></thead><tbody><tr><td>Alarm oder Incident</td><td>SOC-Schichtleitung, bis die Incident-Leitung übernimmt</td><td>Urteil und Umfang sind geprüft und die Reaktion ist nachgewiesen, oder der Fall ist mit Belegen als kein Incident geschlossen</td></tr><tr><td>Bedrohung aus Threat Intelligence</td><td>Threat-Intelligence-Analyst</td><td>Es ist entschieden, ob die Bedrohung zutrifft, und jede Regel und jeder Fix ist umgesetzt, begründet abgelehnt oder als Risiko akzeptiert</td></tr><tr><td>Angriffsfläche</td><td>Exposure-Leitung</td><td>Jeder angenommene Fix ist nachgewiesen, oder ein Risikoverantwortlicher akzeptiert das Risiko mit Ablaufdatum</td></tr><tr><td>Threat Hunting</td><td>Hunting-Leitung</td><td>Die Leitung hat das Ergebnis und seine Grenzen angenommen, und die Folgearbeit ist übergeben</td></tr><tr><td>Validierung</td><td>Verantwortlicher für das Ergebnis</td><td>Prüfungen zeigen, dass die Arbeit ihr ursprüngliches Ziel erreicht hat</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Vor dem Start: Rechte, Freigaben und Budget</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Microsoft behandelt Zugriff, Freigaben und Budget als Voraussetzung und nicht als Aufgabe für den ersten gescheiterten Lauf. Anfragen an andere Teams können länger dauern als die Einrichtung selbst, etwa an die Verantwortlichen der Cloud-Plattform für die Rollen des Recon Agent (<a href="https://learn.microsoft.com/en-us/security/agentic-security/operations/plan-operating-model#set-up-access-approvals-and-spend" target="_blank" rel="noopener">Microsoft Learn: Set up access, approvals, and spend</a>).</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Aufgabe</th><th>Benötigte Rolle</th></tr></thead><tbody><tr><td>Agenten einrichten und konfigurieren</td><td>Security Administrator, für den Triage Agent Security Administrator in Microsoft Entra</td></tr><tr><td>Playbooks starten und Sessions steuern</td><td>Security Reader oder Security Administrator plus Run-Zugriff auf jeden Agenten im Playbook</td></tr><tr><td>Automatisierungsregeln anlegen oder ändern</td><td>nur Security Administrator</td></tr><tr><td>Sessions ansehen</td><td>Security Reader, für automatische Triage-Sessions zusätzlich die Rechte des Agenten im Unified RBAC</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Ein Punkt in der Tabelle ist leicht zu übersehen: Eine eigene Rolle für Freigaben gibt es nicht. Wer Run-Zugriff hat, kann Freigabeanfragen der Agenten annehmen, ablehnen oder die Session stoppen. Gebt Run-Zugriff deshalb nur Personen, die solche Entscheidungen treffen dürfen. Breite Rollen wie Security Administrator braucht man nur für Einrichtung und Regeländerungen. Microsoft empfiehlt, sie über Privileged Identity Management nur berechtigt zuzuweisen und bei Bedarf zu aktivieren.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Jeder Agent arbeitet mit einer eigenen Agent-Identität. Hat sie weniger Zugriff als die Menschen, die mit dem Agenten arbeiten, scheitern Sessions oder liefern unvollständige Ergebnisse. Wer Gerätegruppen in Defender for Endpoint nutzt, nimmt die Agent-Identität in eine Sicherheitsgruppe in Microsoft Entra auf und weist diese Gruppe jeder Gerätegruppe zu. Das macht die Einrichtung nicht selbst, und der Agent erbt keine Rechte von Analysten (<a href="https://learn.microsoft.com/en-us/security/agentic-security/perception-soc-quickstart#before-you-begin" target="_blank" rel="noopener">Microsoft Learn: Before you begin</a>).</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Was ein Agent selbst verändert</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Bevor ihr euch auf die Agenten verlasst, sollte feststehen, wer welches Verhalten freigegeben hat (<a href="https://learn.microsoft.com/en-us/security/agentic-security/operations/supervise-and-measure#know-when-an-agent-changes-state" target="_blank" rel="noopener">Microsoft Learn: Know when an agent changes state</a>):</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:freigaben,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:freigaben" alt="Wann ein Agent in Microsoft Perception etwas verändert und wann er auf eine Freigabe wartet" class="wp-image-IMGID:freigaben"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Wer bei einer Eindämmung freigibt und wer bei einer Änderung an der Infrastruktur, ist oft nicht dieselbe Person. Microsoft rät, die Incident-Leitung für Eindämmung und die Dienstverantwortlichen samt Change-Prozess für Infrastruktur vor dem ersten Lauf zu benennen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Die erste Woche</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Für die erste Woche nennt der Quickstart drei Dinge, die zuerst passieren sollen:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li>Den Triage Agent für alle unterstützten Alerttypen einschalten und den Attack Investigation Agent einrichten. Hat das Playbook „Investigate attack“ einen Bereich „Automation“, die empfohlene Regel prüfen und einschalten. Pro Playbook kann nur eine Regel aktiv sein, und die empfohlene ist meist breit.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>In jeder Schicht Stichproben der Urteile prüfen und Korrekturen festhalten. Sinkt die Qualität bei einem Alerttyp, nimmt der Administrator nur diesen Typ heraus, über „Edit agent“ und „Edit supported alerts“.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Einen aktuellen Threat-Intelligence-Artikel durch „Protect against a threat“ laufen lassen. Jede vorgeschlagene Regel wird getestet und von der Detection-Leitung freigegeben, bevor sie gespeichert wird. Das Speichern schaltet die Regel scharf.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Den Ablauf der Woche fasst der <a href="https://techcommunity.microsoft.com/blog/perception-blog/from-first-alert-to-verified-outcome-how-to-operationalize-microsoft-perception/4580424" target="_blank" rel="noopener">Blogbeitrag</a> so zusammen:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Zeitpunkt</th><th>Was passiert</th></tr></thead><tbody><tr><td>Tag eins</td><td>Abdeckung einschalten, Zugriff prüfen, Triage-Ergebnisse ansehen, prüfen, ob eine Untersuchung am richtigen Incident hängt, Auslöser der Automatisierung prüfen, Ausnahmen festhalten</td></tr><tr><td>Jede Schicht</td><td>Stichproben prüfen, Einstufungen korrigieren, Fehler und folgenreiche Ergebnisse weitergeben</td></tr><tr><td>Im Lauf der Woche</td><td>einen Threat-Intelligence-Artikel durch ein Bedrohungs-Playbook laufen lassen, Regelvorschläge mit Detection Engineers prüfen</td></tr><tr><td>Ende der Woche</td><td>Abdeckung, Qualität der Urteile, Zeit bis zur Entscheidung, Verbrauch, angenommene Maßnahmen und behobene Ausnahmen auswerten</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Am Ende der Woche sollte die Abdeckung laufen, die Ergebnisse geprüft und die Folgearbeit mit Fälligkeitsdatum verteilt sein. Folgenreiche Maßnahmen gelten erst als erledigt, wenn es einen Nachweis gibt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Kontrolle im laufenden Betrieb</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Die Kontrollen im Guide sind konkret (<a href="https://learn.microsoft.com/en-us/security/agentic-security/operations/supervise-and-measure#keep-people-in-control-at-scale" target="_blank" rel="noopener">Microsoft Learn: Keep people in control at scale</a>):</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Stichprobe je Schicht:</strong> Die Schichtleitung prüft Urteile über alle eingeschalteten Alerttypen. Der Schwerpunkt liegt auf aufgelösten Fehlalarmen bei hoher Schwere und kritischen Systemen. Einige Fälle bewertet die prüfende Person, bevor sie das Urteil des Agenten sieht. Stehen die Notizen eines Analysten schon im Incident, kann der Agent sie wiederholen. Übereinstimmung ist dann kein unabhängiger Beleg.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Korrekturrate pro Woche:</strong> korrigierte Urteile geteilt durch geprüfte Urteile, je Alerttyp. Den Schwellenwert, ab dem ein Alerttyp zurückgenommen wird, legt ihr fest, bevor ihr Ergebnisse seht. Ein aufgelöster Alert, der eine echte Bedrohung war, reicht als Grund, diesen Typ zurückzunehmen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Nur einen Alerttyp zurücknehmen:</strong> Der Rest bleibt eingeschaltet. Bei breiteren Problemen wird der Agent pausiert. Das Stoppen macht frühere Auflösungen nicht rückgängig. Die Schichtleitung sichert die Belege, korrigiert die Einstufung und öffnet betroffene Fälle über den normalen Incident-Prozess wieder.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Beim Prüfen eines Urteils schaut ihr auf die Benutzer, Geräte, Postfächer und Indikatoren, auf die es sich stützt, und auf die Datenquellen. Fehlen Daten, ist das Ergebnis laut Microsoft unvollständig. Die Abfragen des Attack Investigation Agent sind nicht dokumentiert. Folgenreiche Ergebnisse stellt ihr deshalb mit eigenen Hunting-Abfragen nach (<a href="https://learn.microsoft.com/en-us/security/agentic-security/operations/supervise-and-measure#verify-and-dispute-agent-conclusions" target="_blank" rel="noopener">Microsoft Learn: Verify and dispute agent conclusions</a>).</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Wer wann was prüft</h3>
+<!-- /wp:heading -->
+
+<!-- wp:image {"id":IMGID:rhythmus,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:rhythmus" alt="Rhythmus für Microsoft Perception: jede Schicht, wöchentlich, monatlich, quartalsweise" class="wp-image-IMGID:rhythmus"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Zum monatlichen Termin gehört auch ein Blick auf neue Agenten. Microsoft rät, eine Ankündigung erst auf eine Beobachtungsliste zu setzen, bis Verfügbarkeit und Voraussetzungen dokumentiert sind. Eine Ankündigung ist kein Beleg dafür, dass der eigene Tenant bereit ist (<a href="https://learn.microsoft.com/en-us/security/agentic-security/operations/supervise-and-measure#review-new-and-upcoming-agents" target="_blank" rel="noopener">Microsoft Learn: Review new and upcoming agents</a>).</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Kennzahlen und Kosten</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Vor dem Einschalten erfasst ihr die Ausgangswerte für die Zeit je Alert und die Zeit bis zur Entscheidung. Ab der ersten Woche verfolgt ihr fünf Kennzahlen:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:kennzahlen,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:kennzahlen" alt="Fünf Kennzahlen für Microsoft Perception ab der ersten Woche" class="wp-image-IMGID:kennzahlen"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Abdeckung misst, wie viel die Agenten bearbeiten. Über die Qualität sagt sie nichts. Microsoft rät deshalb, sie immer zusammen mit der Korrekturrate zu berichten. Ist der Nenner null, schreibt ihr „nicht genug Daten“ in den Bericht, mit den vorhandenen Zahlen. Für spätere Monate nennt der Guide weitere Kennzahlen, darunter Präzision neuer Erkennungsregeln, verpasste kritische Testfälle und Kosten je nachgewiesenem Ergebnis (<a href="https://learn.microsoft.com/en-us/security/agentic-security/operations/supervise-and-measure#measure-operational-outcomes" target="_blank" rel="noopener">Microsoft Learn: Measure operational outcomes</a>).</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Was Microsoft zu den Kosten sagt</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Perception wird nach Verbrauch abgerechnet. Die <a href="https://www.microsoft.com/en-us/security/business/microsoft-perception-agentic-system" target="_blank" rel="noopener">Preisseite von Microsoft</a> nennt zwei Kaufoptionen: Pay as you go oder den AI Flex Plan. Beides zählt auf eine aktive Microsoft Azure Consumption Commitment (MACC) an.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Verbrauch und Kosten pro Lauf in voller Größe sind laut Microsoft noch nicht dokumentiert. Microsoft rät, die Kosten vor dem Festlegen eines Budgets mit dem eigenen Microsoft Account Team zu klären.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Für die Planung gibt es einen Kostenschätzer, der vom Volumen an Alerts und Incidents ausgeht. Ein Budget ist ein Zielwert mit Benachrichtigung. Perception läuft weiter, wenn es erreicht ist (<a href="https://learn.microsoft.com/en-us/security/agentic-security/agentic-security-manage-costs" target="_blank" rel="noopener">Microsoft Learn: Manage Perception costs</a>).</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Eine verantwortliche Person für das Budget prüft die Ausgaben monatlich, zusammen mit den Läufen, Playbooks und Automatisierungsregeln, die sie verursacht haben.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Für den Nutzen empfiehlt Microsoft, die Kosten der Agenten mit derselben Arbeit von Hand zu vergleichen und auch schnellere Entscheidungen und frei gewordene Zeit der Analysten zu zählen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Mit einem Managed Security Service Provider</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Viele Unternehmen lassen ihr SOC ganz oder teilweise von einem Dienstleister betreiben. Perception arbeitet immer im Tenant des Kunden, der Dienstleister bekommt den Zugriff, den der Kunde ihm gibt. Microsoft nennt dafür einige Regeln (<a href="https://learn.microsoft.com/en-us/security/agentic-security/operations/plan-operating-model#work-with-a-managed-security-service-provider" target="_blank" rel="noopener">Microsoft Learn: Work with a managed security service provider</a>):</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Für jedes Playbook festlegen, ob Kunde oder Dienstleister es startet und prüft. Alerts, die der Dienstleister schon vertraglich bearbeitet, nicht zusätzlich durch Agenten laufen lassen, außer beide sehen einen Mehrwert. Sonst zahlt ihr dieselbe Arbeit zweimal.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Mitarbeitende des Dienstleisters bekommen nur die nötigen Run-, Lese- oder Freigaberechte, mit einem Datum für die Überprüfung.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Der Dienstleister dämmt nur im Rahmen seines Vertrags ein. Änderungen an Infrastruktur und Konfiguration bleiben bei den Verantwortlichen des Kunden.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Checkliste vor dem Start</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Die Fragen stammen aus der Checkliste im Guide (<a href="https://learn.microsoft.com/en-us/security/agentic-security/operations/plan-operating-model#operating-model-checklist" target="_blank" rel="noopener">Microsoft Learn: Operating-model checklist</a>). Die Antworten hängen von eurer Organisation ab.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Lizenzen, unterstützte Alerttypen und den Status jedes Agenten im eigenen Tenant prüfen. Perception ist allgemein verfügbar, einzelne Agentenseiten können noch als Vorschau markiert sein.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Festlegen, in welchem Incident, Fall oder Ticket die Ergebnisse jedes Agenten landen. Wer mit ServiceNow oder einem anderen System arbeitet, plant, wie Link und Zusammenfassung dorthin kommen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Entscheiden, welche Alerttypen, Artikel oder Abonnements an welches Playbook gehen und ob eine Person oder eine Automatisierungsregel startet.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Rechte für Einrichtung, Ausführen, Ansehen und Freigabe trennen und den Zugriff der Agent-Identität prüfen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Zuständige benennen: für Abdeckung und Qualität der Urteile, für das Budget und dafür, einen Alerttyp zurückzunehmen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Für jede Art von Ergebnis einen Empfänger festlegen: Incident Response, Detection Engineering, Behebung von Schwachstellen oder eine Risikoentscheidung.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Klären, ob ein Dienstleister oder ein anderes Werkzeug dieselben Alerts schon bearbeitet.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Kennzahlen wählen und Ausgangswerte erfassen, bevor die Agenten laufen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Festlegen, wer gescheiterte Läufe, bestrittene Urteile und überfällige Übergaben bearbeitet.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Bei dringenden Vorfällen gilt weiter euer bestehender Incident-Prozess. Microsoft schreibt dazu: Wenn eine Entscheidung vor der Eindämmung fällig ist, wartet nicht auf das Ende eines Laufs.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Quellen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><a href="https://techcommunity.microsoft.com/blog/perception-blog/from-first-alert-to-verified-outcome-how-to-operationalize-microsoft-perception/4580424" target="_blank" rel="noopener">Microsoft Perception Blog: From first alert to verified outcome: How to operationalize Microsoft Perception</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/en-us/security/agentic-security/operations/overview" target="_blank" rel="noopener">Microsoft Learn: Microsoft Perception operations guide</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/en-us/security/agentic-security/operations/plan-operating-model" target="_blank" rel="noopener">Microsoft Learn: Plan and operationalize Perception</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/en-us/security/agentic-security/operations/supervise-and-measure" target="_blank" rel="noopener">Microsoft Learn: Maintain control and measure impact with Microsoft Perception</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/en-us/security/agentic-security/perception-soc-quickstart" target="_blank" rel="noopener">Microsoft Learn: Microsoft Perception operations quickstart</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/en-us/security/agentic-security/agentic-security-manage-costs" target="_blank" rel="noopener">Microsoft Learn: Manage Perception costs</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://www.microsoft.com/en-us/security/business/microsoft-perception-agentic-system" target="_blank" rel="noopener">Microsoft: Microsoft Perception, Preise und FAQ</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
