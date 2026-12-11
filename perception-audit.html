@@ -1,0 +1,241 @@
+<!-- wp:paragraph {"className":"mce-lead"} -->
+<p class="mce-lead">Mit Microsoft Perception bewerten Agenten Alerts, untersuchen Incidents, schreiben Erkennungsregeln und prüfen die Angriffsfläche. Einige können nach einer Freigabe auch etwas in der Umgebung ändern. Früher oder später fragt jemand aus Revision, Datenschutz oder Geschäftsleitung: Wer hat diesen Agenten gestartet, was hat er gelesen, was hat er geändert und wer hat zugestimmt? Wer Microsoft Perception auditieren will, findet die Antworten heute an fünf verschiedenen Orten. Dieser Artikel zeigt, wo sie liegen und wie ihr sie abfragt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Den Anstoß hat Akram Eleyan gegeben, Sr. Global Black Belt für AI Security bei Microsoft. In seinem <a href="https://www.linkedin.com/pulse/auditing-microsoft-perception-agents-akram-eleyan-mawdf/" target="_blank" rel="noopener">Artikel „Auditing Microsoft Perception Agents“</a> geht er diese Fragen in Testumgebungen Schritt für Schritt durch und stellt ein Werkzeug vor, das alle Spuren in einem Fenster zusammenführt. Wir fassen seine Ergebnisse zusammen und belegen die Grundlagen mit Microsoft Learn. Wie Perception aufgebaut ist und wie ihr es einführt, steht in unseren Artikeln zu den <a href="https://makecloudeasy.de/microsoft-perception-security-agenten-defender/">Agenten und Voraussetzungen</a> und zur <a href="https://makecloudeasy.de/microsoft-perception-einfuehren-erste-woche-soc/">ersten Woche im SOC</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:orte,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:orte" alt="Fünf Orte, an denen die Spuren von Microsoft Perception liegen: Sessions, Agent-365-Einträge, Entra-Logs, Purview Audit, Transkript" class="wp-image-IMGID:orte"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Microsoft Perception auditieren: Jede Arbeit ist eine Session</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>In Perception läuft jede Arbeit in einer Session. Sie enthält, wer sie wann und wie gestartet hat, die Eingaben, die Aufgaben der Agenten, Freigaben im Chat und die Ergebnisse, etwa einen Triage-Bericht oder eine Erkennungsregel. Im Defender-Portal findet ihr sie unter Perception und Sessions. Sichtbar sind Sessions für alle, die alle beteiligten Agenten ansehen oder ausführen dürfen (<a href="https://learn.microsoft.com/en-us/security/agentic-security/agentic-security-sessions" target="_blank" rel="noopener">Microsoft Learn: View and manage sessions</a>).</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Für Skripte gibt es die Perception-APIs in Microsoft Graph. Sie sind als Beta dokumentiert und arbeiten nur mit delegierten Rechten im Namen eines angemeldeten Benutzers. Zum Lesen reicht <code>Perception.Read.All</code>. Die Rolle des Benutzers muss trotzdem passen, denn das Graph-Recht hebelt die Zugriffssteuerung des Dienstes nicht aus (<a href="https://learn.microsoft.com/en-us/graph/api/resources/agenticsecurity-apioverview?view=graph-rest-beta" target="_blank" rel="noopener">Microsoft Learn: Use Perception in Microsoft Graph</a>).</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Zwei Beobachtungen von Eleyan sind für ein Audit wichtig: Das Portal zeigt Sessions der letzten 30 Tage, und die API liefert ohne Datumsfilter nur Sessions, die in den letzten sieben Tagen aktualisiert wurden. Für längere Zeiträume fragt ihr in Fenstern von wenigen Tagen ab.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Jeder Lauf hinterlässt Einträge</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Perception-Agenten sind laut Eleyan Agenten in Microsoft Agent 365. Für das Audit heißt das: Jeder Lauf schreibt Einträge in die Tabelle <code>CloudAppEvents</code> im Advanced Hunting und ins Audit-Log von Microsoft Purview. Microsoft dokumentiert für Agent 365 diese Aktivitäten (<a href="https://learn.microsoft.com/en-us/purview/audit-log-activities" target="_blank" rel="noopener">Microsoft Learn: Audit log activities</a>):</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Purview Audit</th><th>Advanced Hunting</th><th>Bedeutung</th></tr></thead><tbody><tr><td><code>AIInvokeAgent</code></td><td><code>InvokeAgent</code></td><td>Ein Agent wurde gestartet, von einer Person, einem Agenten oder einem Ereignis.</td></tr><tr><td><code>AIExecuteTool</code></td><td><code>ExecuteToolBySDK</code></td><td>Ein Agent hat ein Tool aufgerufen.</td></tr><tr><td><code>AIInferenceCall</code></td><td><code>InferenceCall</code></td><td>Ein Agent hat ein KI-Modell aufgerufen.</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Eine Übersicht über die Einträge der letzten Zeit liefert eine einfache Abfrage im Advanced Hunting. Die Filterzeile stammt aus der <a href="https://learn.microsoft.com/en-us/microsoft-agent-365/developer/microsoft-opentelemetry#validate-data-is-flowing-in-product" target="_blank" rel="noopener">Dokumentation zu Agent 365</a>, die Zusammenfassung haben wir ergänzt:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>CloudAppEvents
+| where ActionType in (&quot;InvokeAgent&quot;, &quot;InferenceCall&quot;, &quot;ExecuteToolBySDK&quot;)
+| summarize Eintraege = count() by ActionType</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Damit die Einträge in <code>CloudAppEvents</code> landen, muss Microsoft 365 mit Defender for Cloud Apps verbunden sein, und die Erfassung der Microsoft-365-Aktivitäten muss laufen. Im Purview-Audit sucht ihr über die Datensatztypen der Agent-365-Aktivitäten.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Eleyan nennt zwei Details: Jeder Eintrag trägt die Sitzungs-ID von Perception. Über dieses eine Feld verbindet ihr das, was ihr im Portal seht, mit dem, was ihr in den Logs abfragt. Was die Einträge nicht enthalten, sind Tool-Argumente, Prompts und Antworten. Sie zeigen, dass ein Tool lief, aber nicht, was es gefragt wurde.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was hat der Agent gelesen?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Jeder Perception-Agent arbeitet mit einer eigenen Agent-Identität in Microsoft Entra. Was er liest, liest er unter dieser Identität. Microsoft Entra führt dafür eigene Einträge: Die Anmelde-Logs haben den Ereignistyp <code>agentSignIn</code> und lassen sich im Entra Admin Center unter Monitoring und Anmelde-Logs nach Agententyp filtern. Die Audit-Logs zeigen mit der Eigenschaft <code>agentType</code>, ob ein Agent eine Änderung ausgelöst hat. Zum Lesen reicht die Rolle Reports Reader (<a href="https://learn.microsoft.com/en-us/entra/agent-id/sign-in-audit-logs-agents" target="_blank" rel="noopener">Microsoft Learn: Microsoft Entra Agent ID logs</a>). Diese Graph-Abfrage liefert die Anmeldungen von Agent-Identitäten als Service Principal:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>GET https://graph.microsoft.com/beta/auditLogs/signIns?$filter=signInEventTypes/any(t: t eq &#x27;servicePrincipal&#x27;) and agent/agentType eq &#x27;AgentIdentity&#x27;</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Eleyan kombiniert drei Spuren: Tool-Aufrufe gegen Defender-Daten wie Advanced Hunting mit ihrer genauen Eingabe, Anfragen an Microsoft Graph mit dem jeweils berührten Objekt und die Anmeldungen der Agent-Identität. Zusammen zeigen sie, an welchen Alerts, Incidents, Benutzern und Artikeln ein Agent gearbeitet hat.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was hat der Agent geändert?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Die meisten Perception-Agenten lesen nur. Der Recon Agent und der Posture Prioritization Agent sind laut Microsoft rein lesend, eine Erkennungsregel des Detection Authoring Agent wird erst aktiv, wenn ein Mensch sie speichert. Für das Audit zählt trotzdem der Nachweis: Hat dieser Agent nur gelesen, oder hat er etwas angefasst?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Eleyan prüft das über Graph-Anfragen, getrennt nach Lesen und Schreiben, über protokollierte Schreibaktionen des Agentenbenutzers und über Änderungen an Conditional Access, Verzeichnis, PIM und Intune in den Audit-Logs von Entra und Intune. In seinen Testumgebungen haben alle Blue-Team-Agenten nur gelesen. Aktionen hat nur der Web App Risk Reduction Agent eingereicht, und jede brauchte die Entscheidung einer Person.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Wer hat zugestimmt?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Wenn ein Agent eine größere Aktion vorschlägt, etwa einen Benutzer deaktivieren oder ein Gerät isolieren, wartet die Session auf Freigabe. Eine Person kann zustimmen, ablehnen oder eine Alternative vorschlagen (<a href="https://learn.microsoft.com/en-us/security/agentic-security/agentic-security-supervise-work" target="_blank" rel="noopener">Microsoft Learn: Approve, reject, or stop agentic work</a>). Eine eigene Rolle für Freigaben gibt es laut <a href="https://learn.microsoft.com/en-us/security/agentic-security/operations/plan-operating-model#set-up-access-approvals-and-spend" target="_blank" rel="noopener">Operations Guide</a> nicht. Wer Run-Zugriff hat, kann freigeben.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Eleyan nennt diese Frage die schwierigste und wichtigste. Einen einzelnen Eintrag „freigegeben von“ gibt es nicht. Vier Einträge zusammen ergeben aber die Antwort:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:freigabe,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:freigabe" alt="Vier Einträge ergeben, wer bei Microsoft Perception zugestimmt hat: Tool-Aufruf, Anmeldung an UnifiedActions, Azure Resource Manager, Transkript" class="wp-image-IMGID:freigabe"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Wer das Muster kennt, kann laut Eleyan jede Entscheidung einer Person zuordnen. Eleyan fasst es so zusammen: Agenten nehmen keine Verantwortung ab, sie verschieben sie zu der Person, die zustimmt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Wer hat den Agenten eingerichtet, und wer zahlt?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Agenten tauchen nicht von selbst auf. Jemand schaltet sie ein, gibt ihnen Rollen und bezahlt ihre Arbeit. Die Spuren dazu:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Einrichtung:</strong> Das Purview-Audit protokolliert, wenn Security-Copilot-Agenten und ihre Trigger angelegt, geändert oder gelöscht werden, etwa als <code>CreateCopilotAgent</code>, <code>UpdateCopilotAgent</code>, <code>DeleteCopilotAgent</code> und <code>CreateCopilotforSecurityAgentTrigger</code> (<a href="https://learn.microsoft.com/en-us/purview/audit-log-activities#microsoft-security-copilot-agent-management" target="_blank" rel="noopener">Microsoft Learn: Security Copilot agent management</a>). Eleyan fand dort auch die Einrichtung der Perception-Agenten.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Identität:</strong> Agent-Identität, Agentenbenutzer und Sponsor entstehen in Entra, mit eigenen Audit-Einträgen. Der Sponsor ist laut Microsoft die Person oder Gruppe, die für den Agenten verantwortlich ist.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Rollen:</strong> Defender-Rollen für den Agentenbenutzer stehen nach Eleyan als Zuweisungen im Unified RBAC.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Abrechnung:</strong> Pay as you go und Änderungen an Azure-Budgets erscheinen als Azure-Aktivität, mit Person und Rolle.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Eleyan berichtet von einem Tenant, in dem Perception am selben Tag eingerichtet wurde: Die Identitätstabellen brauchten bis zu einem Tag, bis die neuen Agentenbenutzer auftauchten, und die Einträge zur Agentenverwaltung fehlten anfangs. Die Einträge in Entra und die Rollenzuweisungen waren sofort da. Plant die Prüfungen am ersten Tag danach.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was die Logs nicht zeigen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:image {"id":IMGID:aufbewahrung,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:aufbewahrung" alt="Aufbewahrung der Spuren von Microsoft Perception: Advanced Hunting 30 oder 90 Tage, Purview Audit 180 Tage" class="wp-image-IMGID:aufbewahrung"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Ein ehrliches Audit kennt auch seine Lücken:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Tool-Argumente, Prompts und Antworten</strong> stehen in keinem Audit-Log. Nur das Transkript der Session enthält sie. Eleyan liest es über den <a href="https://learn.microsoft.com/en-us/security/agentic-security/agentic-security-mcp" target="_blank" rel="noopener">MCP-Server von Perception</a> aus.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Wer eine Session gestoppt hat:</strong> Die Session zeigt den Status „Stopped“. Einen Eintrag mit der Person dahinter hat Eleyan nicht gefunden.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Kosten je Ergebnis</strong> stehen auf der Seite Cost and Usage im Portal. Eine API dafür gibt es laut Eleyan nicht.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Aufbewahrung:</strong> Advanced Hunting hält Defender-Daten standardmäßig 30 Tage. Mit einer berechtigten Lizenz für Microsoft Defender Suite, Microsoft 365 E5 oder E7 sind es für unterstützte Tabellen 90 Tage (<a href="https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-overview#extend-data-retention" target="_blank" rel="noopener">Microsoft Learn: Extend data retention</a>). Audit (Standard) in Purview hält Einträge 180 Tage (<a href="https://learn.microsoft.com/en-us/purview/audit-solutions-overview#audit-standard" target="_blank" rel="noopener">Microsoft Learn: Audit (Standard)</a>).</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Die Antwort ist für alle Lücken gleich: Für jede wichtige Session sichert ihr die Belege, solange sie noch da sind. Für die Logs selbst verlängert ihr die Aufbewahrung der Tabellen in Microsoft Sentinel (<a href="https://learn.microsoft.com/en-us/azure/sentinel/manage-table-tiers-retention" target="_blank" rel="noopener">Microsoft Learn: Manage tables, tiers, and retention</a>).</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Alles in einem Fenster: das Perception Auditing Toolkit</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Wer diese Fragen von Hand beantwortet, wechselt zwischen Perception-Portal, Advanced Hunting, Entra, Purview Audit und MCP-Server: fünf Orte, fünf Filter, fünf Anmeldungen. Eleyan hat dafür die Perception Audit Console gebaut und als <a href="https://github.com/AkramMSFT/Microsoft-Perception-Auditing-Toolkit" target="_blank" rel="noopener">Microsoft Perception Auditing Toolkit</a> auf GitHub veröffentlicht. Er beschreibt es selbst als persönliches Projekt und nicht als offizielles Microsoft-Produkt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Das Toolkit ist ein PowerShell-7-Werkzeug mit einer Oberfläche für Windows und läuft auch als reines Skript. Es liest nur und ändert nichts im Tenant. Die Anmeldung läuft delegiert über Microsoft Graph, die nötigen Rechte stehen im README, unter anderem <code>ThreatHunting.Read.All</code>, <code>Perception.Read.All</code> und <code>AuditLog.Read.All</code>. Die Konsole ordnet die Fragen aus diesem Artikel eigenen Seiten zu:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Seite</th><th>Was sie zeigt</th></tr></thead><tbody><tr><td>Sessions</td><td>Wer jede Session wie und mit welchen Agenten gestartet hat, mit Zeitachse, Tools und Transkript</td></tr><tr><td>Agents</td><td>Identitäten, Risikohinweise und letzte Aktivität jedes Agenten</td></tr><tr><td>Activity</td><td>Woran jeder Agent gearbeitet hat, welche Objekte er berührt hat und warum Tool-Aufrufe gescheitert sind</td></tr><tr><td>Changes</td><td>Lesen gegenüber Ändern, Entscheidungen mit der Person, die entschieden hat, Einrichtung, Rollen und Abrechnung</td></tr><tr><td>Coverage</td><td>Welche Rechte und Datenquellen die eigene Anmeldung erreicht</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Für Nachweise schreibt „Save evidence pack“ alles als CSV-Dateien mit einem Manifest und einem SHA-256-Hash pro Datei. So lässt sich auch Monate später zeigen, dass nichts verändert wurde. Die Abfragen hinter der Konsole will Eleyan zusätzlich einzeln veröffentlichen, damit ihr sie im Advanced Hunting, in eigenen Erkennungsregeln oder im SIEM nutzen könnt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Das README nennt auch die Grenzen. Die Sessions-API ist Beta, Advanced Hunting hält 30 Tage, das Transkript ist kein unveränderlicher Audit-Eintrag, und eine Audit-Suche in Purview kann bis zu 30 Minuten dauern. Die Beweispakete enthalten Daten aus eurem Tenant. Behandelt sie nach euren Regeln für Beweismittel.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Eine einfache Routine</h2>
+<!-- /wp:heading -->
+
+<!-- wp:image {"id":IMGID:routine,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:routine" alt="Eine einfache Audit-Routine für Microsoft Perception: wöchentlich, bei wichtigen Sessions, nach Änderungen, quartalsweise" class="wp-image-IMGID:routine"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Werkzeuge helfen, eine Routine hilft mehr. Eleyan schlägt vor:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Wöchentlich:</strong> Sessions und ihre Starter prüfen, gescheiterte Tool-Aufrufe, Änderungen durch Agenten und jede Entscheidung über eine Aktion.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Für jede wichtige Session:</strong> Transkript, Ergebnisse und Log-Spuren sichern, bevor 30 Tage vorbei sind.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Nach jeder Änderung an einem Agenten:</strong> prüfen, wer ihn eingerichtet hat, welche Rollen er hat und wer Sponsor ist.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Quartalsweise:</strong> Risikohinweise und Verantwortliche prüfen und ob Conditional Access die Agent-Identitäten erfasst.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Die Routine passt zum Rhythmus aus dem Operations Guide von Microsoft, den wir im <a href="https://makecloudeasy.de/microsoft-perception-einfuehren-erste-woche-soc/">Artikel zur ersten Woche</a> beschrieben haben. Dort prüft die Schichtleitung die Qualität der Urteile. Das Audit beantwortet die zweite Frage: Wer hat das getan, und wer hat zugestimmt?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Quellen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><a href="https://www.linkedin.com/pulse/auditing-microsoft-perception-agents-akram-eleyan-mawdf/" target="_blank" rel="noopener">Akram Eleyan: Auditing Microsoft Perception Agents (LinkedIn, 10.12.2026)</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://github.com/AkramMSFT/Microsoft-Perception-Auditing-Toolkit" target="_blank" rel="noopener">GitHub: Microsoft Perception Auditing Toolkit</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/en-us/security/agentic-security/agentic-security-sessions" target="_blank" rel="noopener">Microsoft Learn: View and manage sessions</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/en-us/security/agentic-security/agentic-security-supervise-work" target="_blank" rel="noopener">Microsoft Learn: Approve, reject, or stop agentic work</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/en-us/security/agentic-security/agentic-security-mcp" target="_blank" rel="noopener">Microsoft Learn: What is Perception MCP?</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/en-us/graph/api/resources/agenticsecurity-apioverview?view=graph-rest-beta" target="_blank" rel="noopener">Microsoft Learn: Use Perception in Microsoft Graph (Beta)</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/en-us/entra/agent-id/sign-in-audit-logs-agents" target="_blank" rel="noopener">Microsoft Learn: Microsoft Entra Agent ID logs</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/en-us/purview/audit-log-activities" target="_blank" rel="noopener">Microsoft Learn: Audit log activities</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/developer/microsoft-opentelemetry#validate-data-is-flowing-in-product" target="_blank" rel="noopener">Microsoft Learn: Microsoft OpenTelemetry Distro, Agent 365</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-overview#extend-data-retention" target="_blank" rel="noopener">Microsoft Learn: Advanced hunting, extend data retention</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/en-us/purview/audit-solutions-overview#audit-standard" target="_blank" rel="noopener">Microsoft Learn: Microsoft Purview auditing solutions</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/en-us/azure/sentinel/manage-table-tiers-retention" target="_blank" rel="noopener">Microsoft Learn: Manage tables, tiers, and retention in Sentinel</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
