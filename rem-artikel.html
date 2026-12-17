@@ -1,0 +1,267 @@
+<!-- wp:paragraph -->
+<p>Defender findet eine Schwachstelle, aber beheben muss sie jemand anderes. In vielen Firmen sitzt das Security-Team im Defender-Portal und das Client-Team im Intune Admin Center. Dazwischen liegen E-Mails, Tickets und Excel-Listen. Microsoft hat dafür einen eigenen Weg eingebaut: Der Security-Admin schickt aus einer Empfehlung heraus einen Behebungsauftrag, der Intune-Admin bekommt ihn als Sicherheitsaufgabe, und beide sehen denselben Status. In diesem Artikel zeigen wir, wie ihr damit Schwachstellen beheben könnt, Schritt für Schritt im Demo-Tenant und mit einem echten Fall: einem veralteten Office.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Den Hintergrund liefert unser Artikel zur <a href="https://makecloudeasy.de/patch-flut-microsoft/">Patch-Flut</a>: Microsoft schließt pro Patch Day inzwischen Hunderte Lücken, und ohne festen Prozess bleibt vieles liegen. Wie ihr die Daten in Defender lest und priorisiert, haben wir in <a href="https://makecloudeasy.de/defender-for-endpoint-teil-6-schwachstellen-exposure-management/">Teil 6 unserer Serie zu Defender for Endpoint</a> beschrieben. Hier geht es um den nächsten Schritt, die Übergabe an Intune.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Die Ausgangslage im Demo-Tenant</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Wir filtern im Defender-Portal unter „Security recommendations“ nach „Office“. Neun Empfehlungen tauchen auf, die meisten sind ASR-Regeln. Eine davon heißt „Update Microsoft Office“: 234 Schwachstellen, zwei von 23 Geräten betroffen, Behebungstyp „Software update“.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:d01,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:d01" alt="Defender-Portal: Sicherheitsempfehlungen gefiltert nach Office, darunter Update Microsoft Office mit 234 Schwachstellen" class="wp-image-IMGID:d01"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Ein Klick öffnet die Details. Kritische CVEs gibt es keine, aber 171 mit hoher Bewertung. Wichtiger ist der Hinweis darunter: Für mindestens eine der Lücken ist ein verifizierter Exploit für Remote Code Execution öffentlich verfügbar. Damit gehört die Empfehlung nach unserer Faustregel aus Teil 6 nach oben auf die Liste.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:d02,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:d02" alt="Detailansicht der Empfehlung Update Microsoft Office mit 234 CVEs, Exploit verfügbar und zwei betroffenen Geräten" class="wp-image-IMGID:d02"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Bevor wir etwas beauftragen, lohnt ein Blick auf die Software selbst. Unter „Inventories“ zeigt die Registerkarte „Version distribution“ acht verschiedene Office-Builds im Tenant. Auf 21 Geräten ist keine Lücke bekannt. Ein Gerät hat einen Build mit 79 CVEs, ein anderes einen mit 234.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:d10,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:d10" alt="Versionsverteilung von Office in Defender: acht Builds, zwei davon mit bekannten Schwachstellen" class="wp-image-IMGID:d10"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Das Gerät mit den 234 CVEs hat sich zuletzt am 8. Dezember gemeldet. Ein zweiter Eintrag mit fast gleichem Namen meldet sich täglich und ist aktuell. So etwas findet ihr in fast jedem Tenant, und es lohnt sich, solche Fälle vor einem Behebungsauftrag zu klären. Ein Gerät, das nicht mehr online kommt, kann auch kein Update installieren.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Zwei weitere Funde haben wir gemacht, bevor wir überhaupt etwas angelegt haben. In Intune wartet eine Sicherheitsaufgabe aus dem Februar 2025 noch auf eine Antwort. Und der Defender-Connector ist zwar aktiv, aber keine zugewiesene Konformitätsrichtlinie nutzt seine Risikobewertung. Auf beides kommen wir weiter unten zurück.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:r5,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:r5" alt="Drei Befunde aus dem Demo-Tenant: acht Office-Builds, eine 22 Monate offene Sicherheitsaufgabe, keine Konformitätsrichtlinie mit Risikostufe" class="wp-image-IMGID:r5"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Voraussetzungen für Schwachstellen beheben mit Intune</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Damit ein Auftrag in Intune ankommt, braucht ihr laut <a href="https://learn.microsoft.com/de-de/intune/device-security/microsoft-defender/remediate-vulnerabilities" target="_blank" rel="noreferrer noopener">Microsoft Learn</a> Intune Plan 1 und Defender for Endpoint. Dazu kommt die Verbindung zwischen beiden Diensten, und zwar auf beiden Seiten. In Intune steht der Connector unter „Endpunktsicherheit &gt; Microsoft Defender for Endpoint“. In unserem Tenant ist er aktiviert, die letzte Synchronisierung lag ein paar Stunden zurück.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:i01,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:i01" alt="Intune Admin Center: Microsoft Defender for Endpoint Connector mit Verbindungsstatus Aktiviert" class="wp-image-IMGID:i01"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Im Defender-Portal schaltet ihr unter „Settings &gt; Endpoints &gt; General &gt; Advanced features“ die Option „Microsoft Intune connection“ ein. Standardmäßig ist sie aus. Ob alles passt, seht ihr am einfachsten im Formular für den Behebungsauftrag: Nur bei aktiver Verbindung erscheint dort die Option für ein Ticket in Intune. Die Geräte müssen außerdem in Defender onboarded und in Intune verwaltet sein, das Formular nennt ausdrücklich Entra-joined Geräte.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:r2,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:r2" alt="Voraussetzungen: Lizenzen, Connector in Intune, Intune-Verbindung in Defender, onboarded und verwaltete Geräte" class="wp-image-IMGID:r2"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Der Ablauf im Überblick</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Der Vorgang läuft über zwei Portale und zwei Rollen. Der Security-Admin prüft die Empfehlung und fordert die Behebung an. Der Intune-Admin nimmt die Sicherheitsaufgabe an, behebt das Problem und schließt die Aufgabe ab. Defender bekommt jeden Statuswechsel mit, und auf der Seite „Remediation“ sieht der Security-Admin, wie viele Geräte schon sauber sind.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:r1,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:r1" alt="Ablauf in sechs Schritten zwischen Security-Admin im Defender-Portal und Intune-Admin im Intune Admin Center" class="wp-image-IMGID:r1"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Eine Sache solltet ihr vorher wissen: Der Behebungsauftrag selbst ändert nichts an den Geräten. Er legt einen Vorgang an, den ihr verfolgen könnt. Das eigentliche Beheben passiert in Intune, so steht es auch in der <a href="https://learn.microsoft.com/de-de/defender-vulnerability-management/tvm-remediation" target="_blank" rel="noreferrer noopener">Dokumentation von Defender</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Schritt 1: Den Behebungsauftrag anlegen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>In der Detailansicht der Empfehlung klickt ihr unten auf „Request remediation“. Das Formular hat nur wenige Felder. Unter „Remediation options“ gibt es für Software drei Möglichkeiten.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:d05,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:d05" alt="Formular Remediation request mit den Optionen Software update, Software uninstall und Attention required" class="wp-image-IMGID:d05"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>„Software update“ ist für unseren Fall richtig. „Attention required“ ist nur ein Hinweis ohne Frist und ohne Fortschrittsanzeige. Damit könnt ihr nichts nachverfolgen, nutzt die Option also nur, wenn es wirklich keine klare Lösung gibt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:r3,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:r3" alt="Drei Behebungsoptionen für Software und die zwei Aufgabentypen Anwendung und Konfiguration in Intune" class="wp-image-IMGID:r3"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Danach setzt ihr den Haken bei „Open a ticket in Intune (for AAD joined devices)“, wählt eine Frist und eine Priorität und schreibt eine kurze Notiz. Die Notiz landet später in der Sicherheitsaufgabe in Intune. Schreibt dort hinein, warum es eilt, damit der Intune-Admin nicht erst in Defender nachsehen muss. Wir haben eine Woche Frist und die Priorität „High“ gewählt, weil ein Exploit öffentlich ist.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:d06,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:d06" alt="Ausgefülltes Formular: Software update, Ticket in Intune, Frist 24. Dezember 2026, Priorität High und eine Notiz" class="wp-image-IMGID:d06"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Auf der zweiten Seite prüft ihr alles noch einmal und schickt den Auftrag mit „Submit“ ab.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:d07,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:d07" alt="Seite Review and finish mit Option, Priorität, Frist und Notiz vor dem Absenden" class="wp-image-IMGID:d07"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Schritt 2: Die Sicherheitsaufgabe in Intune</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Im Intune Admin Center findet ihr die Aufgaben unter „Endpunktsicherheit &gt; Sicherheitsaufgaben“. Neue Aufgaben stehen dort mit dem Status „Ausstehend“. In unserer Liste lag schon eine Aufgabe aus dem Februar 2025. Laut Notiz war die passende Richtlinie damals bereits angelegt, die Aufgabe selbst hat aber nie jemand angenommen, abgelehnt oder abgeschlossen. Ihre Frist ist längst vorbei.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:i02,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:i02" alt="Intune Sicherheitsaufgaben: eine ausstehende Aufgabe aus Februar 2025 mit 17 betroffenen Geräten" class="wp-image-IMGID:i02"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Genau das ist das Risiko des Verfahrens. Microsoft schreibt in der Anleitung selbst, dass der Security-Admin den IT-Admin über einen neuen Auftrag informieren soll. Die Liste muss also jemand regelmäßig ansehen. Alternativ findet ihr die Aufgaben auch im Bereich „Admin-Aufgaben“ des Intune Admin Centers.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Öffnet ihr eine Aufgabe, seht ihr die Beschreibung aus Defender, die betroffenen Geräte, den Anforderer, seine Notiz und die Korrekturschritte. Bei der alten Aufgabe ist das eine Konfiguration: Defender Antivirus soll E-Mails scannen, und Intune beschreibt genau, welche Einstellung in welcher Richtlinie gesetzt werden muss.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:i03,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:i03" alt="Detailansicht einer Sicherheitsaufgabe in Intune mit Beschreibung, Status, betroffenen Geräten, Anforderer und Korrekturoptionen" class="wp-image-IMGID:i03"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Mit „Akzeptieren“ oder „Ablehnen“ meldet der Intune-Admin seine Entscheidung zurück an Defender, jeweils mit einer Notiz. Lehnt bitte nicht wortlos ab. Steht in der Notiz, warum, etwa weil die Richtlinie schon existiert, kann der Security-Admin die Empfehlung prüfen oder eine Ausnahme anlegen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Schritt 3: Office wirklich aktualisieren</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Jetzt kommt der Teil, der bei Office anders läuft als bei Windows. Microsoft 365 Apps holen ihre Updates selbst aus dem Office-CDN. Die Windows-Update-Ringe in Intune und die Qualitätsupdates aus Autopatch steuern das nicht. Ihr habt drei Wege.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:r4,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:r4" alt="Drei Wege für Office-Updates: Windows Autopatch, Einstellungskatalog in Intune und Cloud Update im Microsoft 365 Apps Admin Center" class="wp-image-IMGID:r4"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Mit <a href="https://learn.microsoft.com/de-de/windows/deployment/windows-autopatch/manage/windows-autopatch-microsoft-365-apps-enterprise" target="_blank" rel="noreferrer noopener">Windows Autopatch</a> übernimmt Microsoft die Office-Updates. Die Geräte laufen dann im Monthly Enterprise Channel, nach dem Download haben die Benutzer sieben Tage Zeit, und Microsoft strebt an, dass mindestens 90 Prozent der Geräte auf einer unterstützten Version sind. Pausieren oder zurückrollen könnt ihr die Office-Updates dort nicht.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Wer selbst steuern will, nutzt den <a href="https://learn.microsoft.com/de-de/intune/device-configuration/settings-catalog/update-office" target="_blank" rel="noreferrer noopener">Einstellungskatalog</a> in Intune. Für den Bereich „Microsoft Office 2016 (Machine) &gt; Updates“ <a href="https://learn.microsoft.com/de-de/microsoft-365-apps/updates/change-update-channels" target="_blank" rel="noreferrer noopener">empfiehlt Microsoft</a> unter anderem, automatische Updates einzuschalten, die Option zum Abschalten zu verstecken, den Update-Kanal festzulegen und eine Frist für die Installation zu setzen. Mit „Target Version“ könnt ihr einen bestimmten Build vorgeben.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Der dritte Weg ist Cloud Update im Microsoft 365 Apps Admin Center. Es hat Vorrang vor Intune-Richtlinien, ein Gerät mit Cloud Update fällt damit aus der Office-Verwaltung durch Autopatch. Entscheidet euch also für einen der drei Wege.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>In unserem Tenant gibt es keine eigene Richtlinie für Office-Updates. Defender weist mit einer zweiten Empfehlung darauf hin: Bei vier Geräten sind die automatischen Office-Updates nicht eingeschaltet. Für solche Konfigurationsempfehlungen liefert Defender die Schritte gleich mit, als Gruppenrichtlinie, als Intune-Richtlinie oder als Registry-Wert.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:d13,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:d13" alt="Defender-Empfehlung Enable Automatic Updates mit drei Behebungsoptionen: Gruppenrichtlinie, Intune-Richtlinie und Registry-Wert" class="wp-image-IMGID:d13"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Für unsere Sicherheitsaufgabe heißt das: Der Intune-Admin legt eine Richtlinie im Einstellungskatalog an, die automatische Updates und eine kurze Frist setzt. Beim betroffenen Gerät kann der Benutzer das Update in einer Office-App auch sofort über „Datei &gt; Konto &gt; Updateoptionen &gt; Jetzt aktualisieren“ anstoßen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Schritt 4: Abschließen und nachprüfen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Ist das Update verteilt, öffnet der Intune-Admin die Aufgabe noch einmal und klickt auf „Aufgabe abschließen“. Der Status ändert sich dann in Intune und in Defender. Im Defender-Portal verfolgt der Security-Admin den Vorgang unter „Remediation“. Dort steht, wie viele Geräte schon behoben sind und wer die Aktivität abgeschlossen hat: eine E-Mail-Adresse, wenn es jemand von Hand erledigt hat, oder „System confirmation“, wenn alle Geräte gemeldet haben, dass die Lücke weg ist.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:d08,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:d08" alt="Defender-Seite Remediation ohne laufende Aktivitäten vor dem ersten Auftrag" class="wp-image-IMGID:d08"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Abgeschlossene Aktivitäten verschwinden nach 180 Tagen aus der Liste. Wer einen Nachweis braucht, etwa für ein Audit, exportiert sie vorher als CSV.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Risikostufe und Schwachstellen nicht verwechseln</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Zum Schluss der dritte Befund aus unserem Tenant. In Intune zeigt ein Banner bei den Konformitätsrichtlinien, dass der Defender-Connector aktiv ist, aber keine zugewiesene Richtlinie seine Risikobewertung nutzt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:i04,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:i04" alt="Intune Konformitätsrichtlinien für Windows mit Hinweis, dass keine zugewiesene Richtlinie die Risikobewertung von Defender for Endpoint nutzt" class="wp-image-IMGID:i04"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Die Einstellung steht in der <a href="https://learn.microsoft.com/de-de/intune/device-security/compliance/ref-windows-settings" target="_blank" rel="noreferrer noopener">Konformitätsrichtlinie für Windows</a> im Abschnitt Microsoft Defender for Endpoint und kennt die Stufen Clear, Low, Medium und High. Microsoft beschreibt sie als Bewertung der Bedrohungen auf dem Gerät. Das ist etwas anderes als die Schwachstellen aus diesem Artikel. Ob Office aktuell ist, prüft ihr deshalb nicht über die Risikostufe. Dafür sind die Update-Richtlinien mit Frist da und für Windows die Mindestversion in der Konformitätsrichtlinie, wie wir sie in <a href="https://makecloudeasy.de/business-premium-teil-4-intune-geraete-compliance/">Teil 4 der Business-Premium-Serie</a> gezeigt haben.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:r6,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:r6" alt="Vergleich: Risikostufe des Computers in der Konformitätsrichtlinie und Exposure mit Empfehlungen im Schwachstellenmanagement" class="wp-image-IMGID:r6"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Die Risikostufe lohnt sich trotzdem, nur aus einem anderen Grund: Erkennt Defender eine Bedrohung, wird das Gerät nicht konform, und Conditional Access kann den Zugriff sperren. Plant dabei die Kulanzzeit über die <a href="https://learn.microsoft.com/de-de/intune/device-security/compliance/configure-noncompliance-actions" target="_blank" rel="noreferrer noopener">Aktionen bei Nichtkonformität</a> mit ein, wie im Artikel zur Patch-Flut beschrieben.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Checkliste: Schwachstellen beheben mit Defender und Intune</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li>Prüft, ob der Connector in Intune und die Intune-Verbindung in Defender aktiv sind.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Klärt, wer im Security-Team Aufträge anlegt und wer im Intune-Team die Sicherheitsaufgaben bearbeitet.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Legt fest, wie oft jemand die Liste der Sicherheitsaufgaben in Intune ansieht, und räumt alte Aufgaben auf.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Schreibt in jede Notiz, warum es eilt, und setzt eine realistische Frist.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Entscheidet, wie Office bei euch aktualisiert wird: Autopatch, Einstellungskatalog oder Cloud Update.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Prüft Geräte, die sich lange nicht gemeldet haben, bevor ihr sie in einen Auftrag nehmt.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Nutzt die Risikostufe in der Konformitätsrichtlinie für Bedrohungen und Update-Richtlinien für Versionen.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Quellen</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/defender-vulnerability-management/tvm-remediation" target="_blank" rel="noreferrer noopener">Microsoft Learn: Schwachstellen mit Defender Vulnerability Management beheben</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/intune/device-security/microsoft-defender/remediate-vulnerabilities" target="_blank" rel="noreferrer noopener">Microsoft Learn: Intune-Sicherheitsaufgaben für Schwachstellen aus Defender for Endpoint</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/windows/deployment/windows-autopatch/manage/windows-autopatch-microsoft-365-apps-enterprise" target="_blank" rel="noreferrer noopener">Microsoft Learn: Windows Autopatch und Microsoft 365 Apps for Enterprise</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/intune/device-configuration/settings-catalog/update-office" target="_blank" rel="noreferrer noopener">Microsoft Learn: Microsoft 365 Apps-Updates über den Einstellungskatalog</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/microsoft-365-apps/updates/change-update-channels" target="_blank" rel="noreferrer noopener">Microsoft Learn: Update-Kanal für Microsoft 365 Apps ändern</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/intune/device-security/compliance/ref-windows-settings" target="_blank" rel="noreferrer noopener">Microsoft Learn: Konformitätseinstellungen für Windows in Intune</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/intune/device-security/compliance/configure-noncompliance-actions" target="_blank" rel="noreferrer noopener">Microsoft Learn: Aktionen für nicht konforme Geräte in Intune</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
