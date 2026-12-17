@@ -219,11 +219,31 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>Ist das Update verteilt, öffnet der Intune-Admin die Aufgabe noch einmal und klickt auf „Aufgabe abschließen“. Der Status ändert sich dann in Intune und in Defender. Im Defender-Portal verfolgt der Security-Admin den Vorgang unter „Remediation“. Dort steht, wie viele Geräte schon behoben sind und wer die Aktivität abgeschlossen hat: eine E-Mail-Adresse, wenn es jemand von Hand erledigt hat, oder „System confirmation“, wenn alle Geräte gemeldet haben, dass die Lücke weg ist.</p>
+<p>Ist das Update verteilt, öffnet der Intune-Admin die Aufgabe noch einmal und klickt auf „Abschließen“. Auch hier kann er eine Notiz mitgeben. In der Liste steht die Aufgabe danach auf „Abgeschlossen“.</p>
 <!-- /wp:paragraph -->
 
+<!-- wp:image {"id":IMGID:i08,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:i08" alt="Intune Sicherheitsaufgaben: Update Microsoft Office mit Status Abgeschlossen" class="wp-image-IMGID:i08"/></figure>
+<!-- /wp:image -->
+
 <!-- wp:paragraph -->
-<p>Abgeschlossene Aktivitäten verschwinden nach 180 Tagen aus der Liste. Wer einen Nachweis braucht, etwa für ein Audit, exportiert sie vorher als CSV.</p>
+<p>Im Defender-Portal verfolgt der Security-Admin den Vorgang unter „Remediation“. Laut Microsoft steht dort, wer die Aktivität abgeschlossen hat: eine E-Mail-Adresse, wenn es jemand von Hand erledigt hat, oder „System confirmation“, wenn alle Geräte gemeldet haben, dass die Lücke weg ist. Für unseren Test haben wir die Aktivität ohne echtes Update über „Mark as completed“ abgeschlossen. Defender zeigte danach „Completed“ und einen Fortschritt von 2 von 2 Geräten.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:d17,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:d17" alt="Defender-Seite Remediation: Aktivität Update Microsoft Office mit Status Completed und Fortschritt 2 von 2" class="wp-image-IMGID:d17"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Das ist der Haken an der Sache. Der Fortschrittsbalken sagt nach einem manuellen Abschluss nichts darüber, ob die Geräte wirklich sauber sind. Prüft deshalb immer auch die Empfehlung selbst. Bei uns war sie weiter aktiv, und in den gut 20 Minuten unseres Tests hatte sich das Bild deutlich verändert. Aus 234 Schwachstellen auf zwei Geräten waren 504 Schwachstellen auf zehn von 23 Geräten geworden. Ein besseres Beispiel für die Patch-Flut hätten wir uns nicht ausdenken können.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:d18,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:d18" alt="Defender-Empfehlung Update Microsoft Office nach dem Test mit 504 Schwachstellen und zehn betroffenen Geräten" class="wp-image-IMGID:d18"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Für den Alltag heißt das: Schließt eine Aktivität nur von Hand ab, wenn ihr wisst, warum. Sonst lasst Defender den Abschluss über „System confirmation“ selbst feststellen. Abgeschlossene Aktivitäten verschwinden nach 180 Tagen aus der Liste. Wer einen Nachweis braucht, etwa für ein Audit, exportiert sie vorher als CSV.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:heading -->
