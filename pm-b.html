@@ -1,0 +1,161 @@
+<!-- wp:paragraph {"className":"mce-lead"} -->
+<p class="mce-lead">Bevor ein Unternehmen Security-Agenten arbeiten lässt, stellen Datenschutz, Betriebsrat und Geschäftsleitung dieselben Fragen: Wohin gehen unsere Daten? Wird damit ein Modell trainiert? Was passiert, wenn der Agent sich irrt? Wer greift ein? Für Microsoft Perception beantwortet Microsoft vieles davon in einem eigenen Dokument: der Application Card. Wir haben die wichtigsten Aussagen zusammengefasst und sagen, was ihr daraus für eure Einführung mitnehmen könnt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Die <a href="https://learn.microsoft.com/security/agentic-security/agentic-security-application-card" target="_blank" rel="noopener">Application Card for Perception</a> steht auf Microsoft Learn. Sie gehört zu den Dokumenten, die Microsoft für KI-Dienste veröffentlicht, und beschreibt Zweck, vorgesehene Einsatzzwecke, Grenzen, Risiken und Schutzmechanismen. Laut Learn wurde sie zuletzt im November 2026 aktualisiert.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Wofür Perception gedacht ist</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Microsoft beschreibt Perception als Multi-Agenten-System für die Sicherheit, das Signale, Kontext, Modelle und spezialisierte Agenten zusammenbringt. Die Agenten arbeiten über Playbooks und Sessions zusammen. Als Zielgruppe nennt die Card SOC-Analysten, Detection Engineers, Security-Architekten, IT-Administratoren und CISOs. Die einzelnen Agenten haben wir im <a href="https://makecloudeasy.de/microsoft-perception-security-agenten-defender/" target="_blank" rel="noopener">Überblick zu Microsoft Perception</a> beschrieben.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Zu den vorgesehenen Einsatzzwecken gehören laut Card unter anderem:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Alert-Triage: Alerts auf Fehlalarme prüfen, damit echte Bedrohungen mehr Aufmerksamkeit bekommen</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Untersuchung von Incidents auf Tier-2-Niveau mit einer vollständigen Darstellung des Angriffs</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Erkundung von Angriffspfaden in Azure, nur lesend und aus Sicht eines Angreifers</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Auswertung von Threat Intelligence, Erkennung neuer Bedrohungen, Priorisierung von Posture-Maßnahmen und Bewertung von Identitätsrisiken</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Einen eigenen Abschnitt zu ausgeschlossenen Einsätzen hat die Card nicht. Sie sagt aber deutlich, dass Agenten nicht für Aufgaben außerhalb ihres Zwecks umfunktioniert werden sollen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was mit euren Daten passiert</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Für viele Gespräche in Deutschland ist das der wichtigste Abschnitt. Die Card macht hier klare Aussagen:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":1223,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/perception-application-card-daten.webp" alt="Datenverarbeitung laut Application Card: Azure OpenAI, kein Training mit Kundendaten, Tenant-Grenze, Verarbeitung von EU-Tenants in der EU" class="wp-image-1223"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Perception nutzt große Sprachmodelle aus Azure OpenAI. Diese Modelle werden nicht mit Kundendaten aus Perception-Sessions trainiert.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Prompts, Session-Inhalte und Ausgaben der Agenten gelten als Kundendaten.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Alle Sessions laufen innerhalb der Grenze eures Tenants.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Bei Tenants mit Datenspeicherung in der EU werden Prompts in der EU verarbeitet. Andere Tenants werden je nach Standort und verfügbarer GPU-Kapazität in den USA, im Vereinigten Königreich, in der EU oder in Australien und Neuseeland verarbeitet.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Für Fehlersuche und Wartung nutzt Microsoft laut Card in begrenztem Umfang Kundendaten, auch mit menschlicher Prüfung.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Nutzt ihr bereits Microsoft Security Copilot, verwendet Perception laut <a href="https://learn.microsoft.com/security/agentic-security/agentic-security-get-started" target="_blank" rel="noopener">Microsoft Learn</a> dieselbe Geografie wie euer Security-Copilot-Arbeitsbereich, soweit unterstützt. Für Datenschutz-Folgenabschätzung und Verarbeitungsverzeichnis sind das die Stellen, die ihr zitieren solltet. Prüft dabei den aktuellen Stand der Card, denn Microsoft aktualisiert sie.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Wo Perception danebenliegen kann</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Die Card ist bei den Grenzen ungewöhnlich offen. Agenten können ungenaue, unvollständige oder veraltete Antworten liefern. Perception ist auf Sicherheitsaufgaben ausgelegt. Was außerhalb der Berechtigungen eines Agenten liegt, wird nicht analysiert. Und manche Funktionen können sich noch in der Vorschau befinden.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":1224,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/perception-application-card-grenzen.webp" alt="Grenzen und Risiken von Perception laut Application Card mit den passenden Gegenmitteln" class="wp-image-1224"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Als wichtigstes Risiko nennt Microsoft das Übervertrauen. Laut Card kann es dazu führen, dass Bedrohungen übersehen werden, Incidents falsch bewertet werden, Erkennungsregeln nicht wirken oder die falschen Ressourcen behoben werden. Das ist kein theoretisches Problem. Wenn ein Agent zehnmal richtig lag, prüft beim elften Mal kaum noch jemand nach.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Ein Hinweis zur Abdeckung: Bei der Einrichtung gibt es laut <a href="https://learn.microsoft.com/security/agentic-security/agentic-security-get-started" target="_blank" rel="noopener">Learn</a> optionale Einstellungen, mit denen Agenten auf alle Gerätegruppen und auf Sentinel-Daten zugreifen dürfen. Was ihr dort nicht freigebt, sehen die Agenten nicht. Ein unauffälliges Ergebnis heißt also nur, dass in den freigegebenen Daten nichts gefunden wurde.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Wie der Mensch die Kontrolle behält</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Die Card nennt mehrere Mechanismen für menschliche Aufsicht:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Freigaben:</strong> Aktionen mit großer Wirkung sollen vor der Ausführung von einem Menschen geprüft werden.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Session-Aufsicht:</strong> Ihr seht, was die Agenten tun, und könnt jederzeit stoppen oder ablehnen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Prozessprotokoll:</strong> Die Agenten legen ihre Begründungen offen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Rollenbasierte Zugriffe:</strong> Jeder Agent läuft unter einer eigenen Identität mit möglichst wenigen Rechten.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Unveränderliche Session-Aufzeichnungen:</strong> Was passiert ist, lässt sich im Nachhinein prüfen.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Wie ihr diese Aufzeichnungen auswertet, zeigen wir im Artikel <a href="https://makecloudeasy.de/microsoft-perception-auditieren/" target="_blank" rel="noopener">Microsoft Perception auditieren</a>. Die Agenten-Identitäten haben eine praktische Seite. Laut <a href="https://learn.microsoft.com/security/agentic-security/agentic-security-get-started" target="_blank" rel="noopener">Learn</a> legt die Einrichtung Agenten-Identitäten in Microsoft Entra an. Wird eine davon durch eine Richtlinie deaktiviert oder blockiert, schlagen die Sessions dieses Agenten fehl. Prüft also Conditional-Access-Richtlinien und Aufräum-Automatisierungen, bevor ihr Perception einschaltet.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was Microsoft euch als Betreiber empfiehlt</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Die Card richtet sich auch an die Organisation, die Perception einsetzt. Microsoft empfiehlt dort vier Dinge:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":1225,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/perception-application-card-einfuehrung.webp" alt="Vier Empfehlungen der Application Card für Organisationen, die Perception einführen" class="wp-image-1225"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Playbooks testen, bevor ihr euch auf sie verlasst</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Zugriff nach dem Prinzip der minimalen Rechte vergeben</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Autonomie schrittweise einführen</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Session-Aufzeichnungen regelmäßig überwachen</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Das passt zu dem, was wir in <a href="https://makecloudeasy.de/microsoft-perception-einfuehren-erste-woche-soc/" target="_blank" rel="noopener">der ersten Woche im SOC</a> beschrieben haben, und zu den neuen Regeln für Menschen, Agenten und Automatisierung in der <a href="https://makecloudeasy.de/mcra-microsoft-cybersecurity-reference-architectures-dezember-2026/" target="_blank" rel="noopener">MCRA</a>. Seit dieser Woche lassen sich Perception-Sessions auch per MCP aus VS Code, Foundry oder KI-Assistenten starten. Mehr dazu in unserem Artikel <a href="https://makecloudeasy.de/microsoft-perception-mcp-server/" target="_blank" rel="noopener">Perception per MCP</a>. Je mehr Wege es gibt, Agenten anzustoßen, desto wichtiger werden diese vier Punkte.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">So nutzt ihr die Application Card</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Für Gespräche mit Datenschutz, Betriebsrat oder Geschäftsleitung ist die Card ein guter Ausgangspunkt, weil sie die typischen Fragen mit Microsofts eigenen Aussagen beantwortet. Zieht euch daraus eine Seite für die eigene Dokumentation: Einsatzzweck, Datenverarbeitung, bekannte Grenzen, Freigaben und wer die Sessions prüft. Den Rest regelt ihr in euren eigenen Prozessen. Dass Agenten Fehler machen können, steht schon bei Microsoft. Wer die Ergebnisse prüft, müsst ihr selbst festlegen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Quellen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/security/agentic-security/agentic-security-application-card" target="_blank" rel="noopener">Microsoft Learn: Application card for Perception</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/security/agentic-security/agentic-security-get-started" target="_blank" rel="noopener">Microsoft Learn: Get started with Microsoft Perception</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/security/agentic-security/agentic-security-concepts" target="_blank" rel="noopener">Microsoft Learn: Perception concepts</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->

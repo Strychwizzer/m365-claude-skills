@@ -1,0 +1,197 @@
+<!-- wp:paragraph {"className":"mce-lead"} -->
+<p class="mce-lead">Microsoft Perception kann man ab sofort auch außerhalb des Defender-Portals ansprechen. Der Perception MCP-Server ist laut Microsoft allgemein verfügbar. Damit startet ihr Untersuchungen aus GitHub Copilot in Visual Studio Code, aus der GitHub Copilot CLI, aus Microsoft Foundry oder aus anderen KI-Assistenten, die das Model Context Protocol unterstützen. Wir zeigen, wie das aufgebaut ist, welche Tools es gibt und was ihr vor dem Einrichten klären solltet.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Grundlage sind der <a href="https://techcommunity.microsoft.com/blog/perception-blog/extend-agentic-security-into-your-workflows-with-the-new-microsoft-perception-mc/4582081" target="_blank" rel="noopener">Beitrag im Microsoft Perception Blog</a> und die Dokumentation auf Microsoft Learn. Wer Perception noch nicht kennt, findet in unserem <a href="https://makecloudeasy.de/microsoft-perception-security-agenten-defender/" target="_blank" rel="noopener">Überblick zu Microsoft Perception</a> die Agenten und Playbooks im Detail.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was der Perception MCP-Server ist</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>MCP ist ein offenes Protokoll, über das KI-Assistenten Werkzeuge anderer Dienste aufrufen. Der Perception MCP-Server stellt solche Werkzeuge für Perception bereit. Laut <a href="https://learn.microsoft.com/security/agentic-security/agentic-security-mcp" target="_blank" rel="noopener">Microsoft Learn</a> können damit vorab berechtigte MCP-Clients die Security-Workflows von Perception nutzen: verfügbare Playbooks finden, Untersuchungen asynchron starten und überwachen, Anweisungen nachreichen und Zusammenfassungen sowie Markdown-Berichte abholen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Das Prinzip aus dem Blog: Ihr beschreibt ein Sicherheitsziel, Perception wählt das passende Playbook, spezialisierte Agenten erledigen die Arbeit, und die Ergebnisse landen dort, wo ihr ohnehin arbeitet. Die Sessions seht ihr auch im Microsoft Defender-Portal.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":1218,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/perception-mcp-architektur.webp" alt="Architektur: Clients wie VS Code, Copilot CLI, Foundry, ChatGPT und Claude sprechen über den Perception MCP-Server Playbooks und Agenten an" class="wp-image-1218"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Welche Clients unterstützt werden</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Microsoft nennt vier Wege:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Microsoft Foundry:</strong> Die Perception-Tools sind dort eingebaut und lassen sich beim Bau eines Agents auswählen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Visual Studio Code mit GitHub Copilot:</strong> einmalige Einrichtung als MCP-Server.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>GitHub Copilot CLI:</strong> ebenfalls eine einmalige Einrichtung.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>ChatGPT und Claude:</strong> als eigener MCP-Connector mit OAuth über eine App-Registrierung in Microsoft Entra.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Dazu kommen laut Blog andere MCP-kompatible KI-Assistenten. Eine Logic App kann außerdem einen Foundry-Agent aufrufen, der mit Perception MCP verbunden ist. So lassen sich ereignisgesteuerte Abläufe bauen, etwa eine automatische Untersuchung eines Defender-Incidents, deren Ergebnis zurück in den Workflow fließt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Die elf Tools im Überblick</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Die <a href="https://learn.microsoft.com/security/agentic-security/agentic-security-mcp-tools-contract" target="_blank" rel="noopener">Tool-Referenz</a> beschreibt elf Tools. Microsoft kennzeichnet nicht, welche nur lesen. Nach den Beschreibungen verändern zwei etwas: <code>start_session</code> startet eine Session, <code>stop_session</code> bricht sie ab. Die übrigen neun lesen Playbooks, Sessions, Agenten-Läufe und Ergebnisse.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":1219,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/perception-mcp-tools.webp" alt="Die elf Tools des Perception MCP-Servers, gruppiert nach Starten und Stoppen, Beobachten und Ergebnissen" class="wp-image-1219"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Ein paar Details, die beim Arbeiten helfen:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><code>start_session</code> braucht die Playbook-ID und die Eingaben, die das Playbook verlangt. Optional legt <code>method</code> fest, ob die Session manuell, automatisch oder geplant läuft.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Laut Learn nimmt jede Session eine Incident- oder Alert-ID entgegen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><code>list_sessions</code> filtert nach Status, zum Beispiel nach laufenden Sessions oder nach Sessions, die auf eine Eingabe warten.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><code>read_output</code> liest nur Ausgaben, die als Text lesbar sind. Alles andere öffnet ihr im Defender-Portal.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Wie eine Session abläuft</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Untersuchungen laufen im Hintergrund. Ihr startet eine Session, arbeitet weiter und fragt später mit der Session-ID nach dem Stand. Über dieselbe ID seht ihr, was jeder Agent getan hat, und könnt laut Blog weitere Anweisungen geben.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":1220,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/perception-mcp-session-ablauf.webp" alt="Ablauf einer Perception-Session über MCP mit den möglichen Status-Werten" class="wp-image-1220"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Das Ergebnis kommt als knappe Zusammenfassung oder als ausführlicher Markdown-Bericht. Microsoft nennt als Einsatzzwecke unter anderem:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Alerts triagieren oder Incidents untersuchen, mit Urteil, Zeitachse des Angriffs und nächsten Schritten</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Threat-Intelligence-Berichte auswerten, Indikatoren und CVEs herausziehen und Erkennungsabfragen erzeugen</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>priorisierte Pläne zur Behebung erstellen und gegen das Asset-Inventar prüfen</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Kurzberichte für die Geschäftsleitung, Ticket-Updates und Übergaben an Analysten schreiben</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Die Beispiel-Prompts im Blog sind entsprechend kurz: einen Incident per ID untersuchen, einen Alert per ID triagieren, einen Artikel aus dem Microsoft Security Blog per URL analysieren oder die letzten Perception-Untersuchungen zusammenfassen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was ihr vor dem Einrichten klären müsst</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Der MCP-Server setzt ein eingerichtetes Perception voraus. Laut <a href="https://learn.microsoft.com/security/agentic-security/agentic-security-get-started" target="_blank" rel="noopener">Learn</a> braucht ihr dafür eine Microsoft 365 E5- oder E7-Lizenz und für die Einrichtung die Rolle Security Administrator in Microsoft Entra ID. Pay-as-you-go muss aktiv sein, sonst ist Perception in allen Oberflächen gesperrt. Wer eine Session startet, braucht Run-Zugriff auf die beteiligten Agenten.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":1221,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://makecloudeasy.de/wp-content/uploads/2026/12/perception-mcp-einrichtung.webp" alt="Voraussetzungen und Einrichtung für Perception MCP in VS Code und in ChatGPT oder Claude" class="wp-image-1221"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">In Visual Studio Code</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Die Einrichtung in VS Code steht auf <a href="https://learn.microsoft.com/security/agentic-security/agentic-security-mcp-vs-code" target="_blank" rel="noopener">Microsoft Learn</a>:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li>Mit Strg+Umschalt+P die Befehlspalette öffnen und „MCP: Add Server“ wählen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Den Typ HTTP auswählen und die URL <code>https://perception.microsoft.com/mcp</code> eintragen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Einen Namen vergeben und festlegen, ob der Server für alle Workspaces oder nur den aktuellen gilt.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Bei der Anmeldung „Allow“ wählen und ein Konto mit den nötigen Berechtigungen nutzen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Den Chat im Agent-Modus öffnen und unter „Configure Tools“ prüfen, ob die Tools da sind.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">In ChatGPT oder Claude</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Für ChatGPT und Claude legt ihr eine eigene App-Registrierung in Microsoft Entra an, die den Assistenten als Client vertritt. Laut <a href="https://learn.microsoft.com/security/agentic-security/agentic-security-mcp-connectors" target="_blank" rel="noopener">Microsoft Learn</a> gebt ihr ihr unter „Security Copilot API“ die delegierten Berechtigungen Perception.Read.All, Perception.Operate.All und Perception.Manage.All. Falls nötig erteilt ein berechtigter Admin die Zustimmung. Dazu kommen ein Client Secret und die Redirect-URI, die der Assistent beim Anlegen des Connectors anzeigt. Den Wert des Secrets seht ihr nur einmal, also gleich sicher ablegen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Microsoft rät dabei ausdrücklich zu Rollen mit möglichst wenigen Rechten. Global Administrator ist eine sehr mächtige Rolle und gehört laut Microsoft nur in Notfälle. Bei verwalteten Konten muss außerdem jemand mit Berechtigung den Connector im Assistenten hinzufügen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Kontrolle und Nachvollziehbarkeit</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Jede Session hält laut Blog fest, mit welchen Eingaben sie gestartet wurde, wie die Agenten zusammengearbeitet haben, welche Artefakte entstanden sind und was herauskam. Empfohlene Aktionen lassen sich zur Freigabe weiterleiten, die kritischen Entscheidungen bleiben beim Menschen. Wie ihr diese Aufzeichnungen prüft, beschreiben wir im Artikel <a href="https://makecloudeasy.de/microsoft-perception-auditieren/" target="_blank" rel="noopener">Microsoft Perception auditieren</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Zwei Punkte solltet ihr trotzdem bewusst regeln. Erstens: Wer einen KI-Assistenten mit Perception verbindet, gibt diesem Assistenten Zugriff auf Sicherheitsdaten und auf das Starten von Untersuchungen. Klärt vorher, welche Assistenten in eurer Organisation dafür zugelassen sind. Zweitens: Wer den Zugriff auf die Perception-Tools per MCP abschalten will, muss sich laut Learn derzeit an den Microsoft-Support wenden.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Für wen sich das lohnt</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Für Teams, die schon mit Perception arbeiten, ist MCP vor allem eine Abkürzung. Wer ohnehin in VS Code Erkennungsregeln schreibt, kann dort eine Threat-Intelligence-Auswertung starten und die vorgeschlagenen Abfragen direkt weiterverwenden. Wer Tickets in einem anderen System führt, kann über Logic Apps und Foundry eine Untersuchung anstoßen und das Ergebnis zurückschreiben lassen. Wie ihr Perception im Alltag des SOC einführt, steht in unserem Artikel <a href="https://makecloudeasy.de/microsoft-perception-einfuehren-erste-woche-soc/" target="_blank" rel="noopener">Microsoft Perception einführen: die erste Woche im SOC</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Quellen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><a href="https://techcommunity.microsoft.com/blog/perception-blog/extend-agentic-security-into-your-workflows-with-the-new-microsoft-perception-mc/4582081" target="_blank" rel="noopener">Microsoft Perception Blog: Extend agentic security into your workflows with the new Microsoft Perception MCP server</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/security/agentic-security/agentic-security-mcp" target="_blank" rel="noopener">Microsoft Learn: Perception MCP server</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/security/agentic-security/agentic-security-mcp-tools-contract" target="_blank" rel="noopener">Microsoft Learn: Perception MCP tools reference</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/security/agentic-security/agentic-security-mcp-vs-code" target="_blank" rel="noopener">Microsoft Learn: Perception MCP in Visual Studio Code</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/security/agentic-security/agentic-security-mcp-connectors" target="_blank" rel="noopener">Microsoft Learn: Perception MCP connectors for ChatGPT and Claude</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/security/agentic-security/agentic-security-get-started" target="_blank" rel="noopener">Microsoft Learn: Get started with Microsoft Perception</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/security/agentic-security/agentic-security-concepts" target="_blank" rel="noopener">Microsoft Learn: Perception concepts</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/azure/logic-apps/quickstart-create-example-consumption-workflow" target="_blank" rel="noopener">Microsoft Learn: Azure Logic Apps quickstart</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
