@@ -118,16 +118,32 @@
 <figure class="wp-block-image size-full"><img src="IMGURL:d07" alt="Seite Review and finish mit Option, Priorität, Frist und Notiz vor dem Absenden" class="wp-image-IMGID:d07"/></figure>
 <!-- /wp:image -->
 
+<!-- wp:paragraph -->
+<p>Defender bestätigt mit „Remediation activities created“. Auf der Seite „Remediation“ steht die Aktivität sofort in der Liste: Software update, Priorität High, Status Active und Fortschritt 0 von 2 Geräten.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:d15,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:d15" alt="Defender-Seite Remediation mit der neuen Aktivität Update Microsoft Office" class="wp-image-IMGID:d15"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>In den Details steht unter „Ticket status“ zunächst „Pending approval (Intune)“. Der Auftrag wartet also auf den Intune-Admin. Hier seht ihr auch die verbleibende Zeit bis zur Frist und die Notiz.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:d16,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:d16" alt="Details der Remediation-Aktivität mit Ticketstatus Pending approval in Intune, Fortschritt 0 von 2 und Notiz" class="wp-image-IMGID:d16"/></figure>
+<!-- /wp:image -->
+
 <!-- wp:heading -->
 <h2 class="wp-block-heading">Schritt 2: Die Sicherheitsaufgabe in Intune</h2>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>Im Intune Admin Center findet ihr die Aufgaben unter „Endpunktsicherheit &gt; Sicherheitsaufgaben“. Neue Aufgaben stehen dort mit dem Status „Ausstehend“. In unserer Liste lag schon eine Aufgabe aus dem Februar 2025. Laut Notiz war die passende Richtlinie damals bereits angelegt, die Aufgabe selbst hat aber nie jemand angenommen, abgelehnt oder abgeschlossen. Ihre Frist ist längst vorbei.</p>
+<p>Im Intune Admin Center findet ihr die Aufgaben unter „Endpunktsicherheit &gt; Sicherheitsaufgaben“. Unser Auftrag war nach etwa einer Minute da: Wartungstyp „Anwendung“, Priorität „Hoch“, zwei betroffene Geräte und die Frist aus Defender. Darüber stand noch eine Aufgabe aus dem Februar 2025. Laut Notiz war die passende Richtlinie damals bereits angelegt, die Aufgabe selbst hat aber nie jemand angenommen, abgelehnt oder abgeschlossen. Ihre Frist ist längst vorbei.</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:image {"id":IMGID:i02,"sizeSlug":"full","linkDestination":"none"} -->
-<figure class="wp-block-image size-full"><img src="IMGURL:i02" alt="Intune Sicherheitsaufgaben: eine ausstehende Aufgabe aus Februar 2025 mit 17 betroffenen Geräten" class="wp-image-IMGID:i02"/></figure>
+<!-- wp:image {"id":IMGID:i05,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:i05" alt="Intune Sicherheitsaufgaben: neue Aufgabe Update Microsoft Office mit Priorität Hoch und eine ausstehende Aufgabe aus Februar 2025" class="wp-image-IMGID:i05"/></figure>
 <!-- /wp:image -->
 
 <!-- wp:paragraph -->
@@ -135,15 +151,31 @@
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
-<p>Öffnet ihr eine Aufgabe, seht ihr die Beschreibung aus Defender, die betroffenen Geräte, den Anforderer, seine Notiz und die Korrekturschritte. Bei der alten Aufgabe ist das eine Konfiguration: Defender Antivirus soll E-Mails scannen, und Intune beschreibt genau, welche Einstellung in welcher Richtlinie gesetzt werden muss.</p>
+<p>Öffnet ihr eine Aufgabe, seht ihr die Beschreibung aus Defender, die betroffenen Geräte, den Anforderer, seine Notiz und die Korrekturoptionen. Bei unserer Office-Aufgabe lohnt ein genauer Blick. Als verwaltete App steht dort „Nicht verwaltet“, und die Korrekturschritte lauten sinngemäß: Office herunterladen, die Version in Intune aktualisieren und eine Richtlinie zur App-Deinstallation zuweisen. Das ist die allgemeine Anleitung für Apps, die Intune nicht selbst verteilt. Laut Microsoft kann Intune für solche Apps nur Textanweisungen liefern. Für Microsoft 365 Apps passt sie nicht, wie ihr im nächsten Schritt seht.</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:image {"id":IMGID:i03,"sizeSlug":"full","linkDestination":"none"} -->
-<figure class="wp-block-image size-full"><img src="IMGURL:i03" alt="Detailansicht einer Sicherheitsaufgabe in Intune mit Beschreibung, Status, betroffenen Geräten, Anforderer und Korrekturoptionen" class="wp-image-IMGID:i03"/></figure>
+<!-- wp:image {"id":IMGID:i06,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:i06" alt="Sicherheitsaufgabe Update Microsoft Office in Intune: verwaltete App nicht verwaltet, allgemeine Korrekturschritte für Apps" class="wp-image-IMGID:i06"/></figure>
 <!-- /wp:image -->
 
 <!-- wp:paragraph -->
-<p>Mit „Akzeptieren“ oder „Ablehnen“ meldet der Intune-Admin seine Entscheidung zurück an Defender, jeweils mit einer Notiz. Lehnt bitte nicht wortlos ab. Steht in der Notiz, warum, etwa weil die Richtlinie schon existiert, kann der Security-Admin die Empfehlung prüfen oder eine Ausnahme anlegen.</p>
+<p>Bei Konfigurationsaufgaben sind die Schritte genauer. Die alte Aufgabe aus dem Februar 2025 verlangt, dass Defender Antivirus E-Mails scannt, und Intune beschreibt genau, welche Einstellung in welcher Richtlinie gesetzt werden muss.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:i03,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:i03" alt="Detailansicht einer Konfigurationsaufgabe in Intune mit Beschreibung, Status, betroffenen Geräten, Anforderer und Korrekturoptionen" class="wp-image-IMGID:i03"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Mit „Akzeptieren“ oder „Ablehnen“ meldet der Intune-Admin seine Entscheidung zurück an Defender, jeweils mit einer Notiz. Wir haben die Office-Aufgabe angenommen und notiert, wie wir das Update verteilen wollen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:i07,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:i07" alt="Dialog zum Akzeptieren einer Sicherheitsaufgabe in Intune mit Notiz an Defender" class="wp-image-IMGID:i07"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Danach stand die Aufgabe in Intune auf „Aktiv“. In Defender zeigte der Ticketstatus ein paar Minuten später noch „Pending approval“, die Rückmeldung braucht also etwas Zeit. Lehnt bitte nicht wortlos ab. Steht in der Notiz, warum, etwa weil die Richtlinie schon existiert, kann der Security-Admin die Empfehlung prüfen oder eine Ausnahme anlegen.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:heading -->
@@ -189,10 +221,6 @@
 <!-- wp:paragraph -->
 <p>Ist das Update verteilt, öffnet der Intune-Admin die Aufgabe noch einmal und klickt auf „Aufgabe abschließen“. Der Status ändert sich dann in Intune und in Defender. Im Defender-Portal verfolgt der Security-Admin den Vorgang unter „Remediation“. Dort steht, wie viele Geräte schon behoben sind und wer die Aktivität abgeschlossen hat: eine E-Mail-Adresse, wenn es jemand von Hand erledigt hat, oder „System confirmation“, wenn alle Geräte gemeldet haben, dass die Lücke weg ist.</p>
 <!-- /wp:paragraph -->
-
-<!-- wp:image {"id":IMGID:d08,"sizeSlug":"full","linkDestination":"none"} -->
-<figure class="wp-block-image size-full"><img src="IMGURL:d08" alt="Defender-Seite Remediation ohne laufende Aktivitäten vor dem ersten Auftrag" class="wp-image-IMGID:d08"/></figure>
-<!-- /wp:image -->
 
 <!-- wp:paragraph -->
 <p>Abgeschlossene Aktivitäten verschwinden nach 180 Tagen aus der Liste. Wer einen Nachweis braucht, etwa für ein Audit, exportiert sie vorher als CSV.</p>
