@@ -1,0 +1,256 @@
+<!-- wp:paragraph -->
+<p>Microsoft hat am 11. Dezember gleich zwei Warnungen veröffentlicht. Angreifer nutzen zwei kritische Lücken in ASP.NET und IIS aktiv aus, und bei vielen Angriffen auf die ASP.NET-Lücke hat Microsoft das KI-Framework ARTEX direkt beobachtet. Updates gibt es für beide Lücken. Trotzdem lautet der Titel des <a href="https://www.microsoft.com/en-us/security/blog/2026/12/11/beyond-patching-protecting-your-business-against-ai-enabled-attacks-like-artex/" target="_blank" rel="noreferrer noopener">Microsoft-Blogbeitrags</a> „Beyond patching“, und der Grund steht gleich darin: Wer vorher eingedrungen ist und Schlüssel oder Zugangsdaten mitgenommen hat, kann auch nach dem Update weiter Zugriff haben.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>In diesem Artikel erklären wir, was ARTEX ist, was die beiden Lücken auszeichnet und warum Patchen hier nicht reicht. Den größten Teil nimmt eine Checkliste mit zwölf Schritten ein, die Microsoft Partnern am 17. Dezember vorgestellt hat. Wir haben jeden Schritt mit den öffentlichen Empfehlungen von Microsoft abgeglichen und auf unsere bisherigen Artikel verlinkt, wo ihr die Umsetzung im Detail findet.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:feat,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:feat" alt="Titelbild: Patchen reicht nicht, ARTEX und die Checkliste für Microsoft-Umgebungen" class="wp-image-IMGID:feat"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was ARTEX ist</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>ARTEX ist laut <a href="https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/" target="_blank" rel="noreferrer noopener">Microsoft Threat Intelligence</a> ein KI-gesteuertes Framework für Penetrationstests. Ein Backend in Go koordiniert mehrere Sprachmodell-Agenten, die einen Angriff von der Erkundung über die Ausnutzung bis zum Bericht durchziehen, mit wenig oder gar keiner menschlichen Beteiligung. Ein Planer-Agent legt den nächsten Schritt fest, Worker-Agenten führen ihn mit einer Shell und bekannten Werkzeugen aus, ein Reporter-Agent hält bestätigte Funde fest. Das Modell dahinter ist austauschbar, auch Modelle ohne Schutzmechanismen funktionieren.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Veröffentlicht hat es ein GitHub-Nutzer im Juli 2026 als Open Source. Der ursprüngliche Code wurde im Oktober entfernt, Forks kursieren weiter. Microsoft nennt sechs Gruppen, die ARTEX einsetzen, darunter Salt Typhoon, Onyx Sleet und Storm-0940. Laut Microsoft nutzen es sowohl staatliche Akteure als auch Kriminelle.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:a1,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:a1" alt="Aufbau von ARTEX mit Goals, Planner-, Worker- und Reporter-Agenten sowie Fähigkeiten und Erkennungsmerkmalen" class="wp-image-IMGID:a1"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Neue Angriffstechniken bringt ARTEX nicht mit. Neu ist das Tempo. In einer Kampagne der Gruppe Storm-0940 zählte Microsoft mehr als 151.000 fehlgeschlagene Anmeldungen, in der Spitze 2.900 pro Minute. In mehreren Fällen lagen zwischen dem ersten Ziel und privilegiertem Zugriff weniger als drei Stunden. In einem Fall brauchte ein Agent fünf Minuten, um auf GitHub gefundene Client-Secrets in Daten aus einem Azure Key Vault zu verwandeln. Microsoft schreibt dazu, das verlässlichste Signal für ARTEX sei das Verhalten: sehr viele unterschiedliche Anfragen in kurzer Zeit und der schnelle Wechsel zur nächsten Technik.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Über ARTEX als Beispiel für KI-gestützte Angriffe haben wir schon im Artikel zur <a href="https://makecloudeasy.de/mcra-microsoft-cybersecurity-reference-architectures-dezember-2026/">neuen Cybersecurity Reference Architecture</a> geschrieben. Jetzt kommen konkrete Lücken dazu.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:a2,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:a2" alt="Zeitleiste von Juli bis 15. Dezember 2026: ARTEX auf GitHub, Microsoft-Beitrag, Updates für .NET und IIS, Warnung, DART-Leitfaden und Wurm" class="wp-image-IMGID:a2"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Zwei Lücken, zwei Updates</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Die erste Lücke heißt <a href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748" target="_blank" rel="noreferrer noopener">CVE-2026-142748</a>, Microsoft nennt sie NemesIIS. Sie steckt in der Laufzeitkompilierung von ASP.NET auf .NET Framework 3.5 und 4.x und erlaubt Codeausführung ohne Anmeldung. Betroffen ist laut <a href="https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/" target="_blank" rel="noreferrer noopener">Microsofts Anleitung</a> jede ASP.NET-Anwendung auf IIS mit diesen Framework-Versionen, ausdrücklich auch Exchange Server und SharePoint Server. Das Update kam mit dem .NET-Framework-Update vom 8. Dezember.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Die zweite Lücke, <a href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519" target="_blank" rel="noreferrer noopener">CVE-2026-105519</a>, betrifft IIS selbst. Ein Angreifer kann ohne Anmeldung Zugriffsbeschränkungen umgehen. Je nach Konfiguration führt das zu Datenabfluss, Ausfällen oder Codeausführung, bei klassischem ASP.NET auch zum Auslesen von Machine Keys. Microsoft hat dafür am 10. Dezember ein Out-of-Band-Update veröffentlicht.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:a3,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:a3" alt="Zwei Lücken mit getrennten Updates: CVE-2026-142748 in ASP.NET und CVE-2026-105519 in IIS, dazu fünf Schritte vom Finden bis zum Prüfen" class="wp-image-IMGID:a3"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Zwei Punkte aus der Anleitung gehen leicht unter. Erstens schließt das eine Update nicht die andere Lücke, ihr braucht beide. Zweitens reicht ein Neustart von IIS oder das Recyceln der Anwendungspools nicht. Der ganze Server muss neu starten, beide Updates könnt ihr vorher installieren und dann einmal neu starten.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Wer noch nicht patchen kann, findet in der Anleitung Übergangsmaßnahmen: Netzwerkzugriff einschränken, eigene WAF-Regeln für jede Lücke und für NemesIIS einige Einstellungen in der Anwendungskonfiguration. Microsoft schreibt selbst, dass diese Maßnahmen nicht gegen alle Varianten schützen. Am 15. Dezember hat Microsoft die Anleitung um einen Wurm ergänzt, der NemesIIS ausnutzt, sich als geplanter Task mit SYSTEM-Rechten einrichtet und versucht, Ausnahmen in Defender anzulegen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Warum Patchen hier nicht reicht</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Microsoft beschreibt, dass Angreifer auf übernommenen Servern gezielt nach Schlüsseln und Zugangsdaten suchen. Bei ASP.NET sind das vor allem die Machine Keys, mit denen die Anwendung Daten signiert und verschlüsselt. Hat ein Angreifer sie, schließt das Update zwar die Tür, durch die er gekommen ist. Mit dem Schlüssel kann er aber weiter hinein.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Deshalb gehört zur Behebung mehr als das Update. Microsoft empfiehlt, betroffene Server auf Spuren zu untersuchen, dauerhafte Zugänge der Angreifer zu entfernen und möglicherweise kompromittierte Machine Keys und App-Secrets zu ersetzen. In Webfarmen muss dabei ein neues Schlüsselpaar auf alle Knoten. Benutzer müssen sich danach eventuell neu anmelden. Hinweise auf einen Angriff sind laut Anleitung unter anderem Web Shells, ungewöhnliche Kindprozesse von w3wp.exe und für die IIS-Lücke bestimmte Muster in den Request-Logs, weil sie auf der Festplatte keine Spuren hinterlässt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Die Checkliste in zwölf Schritten</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Microsoft hat die Schritte als Checkliste in einer festen Reihenfolge vorgestellt. Viele davon kennt ihr. Der Wert liegt in der Reihenfolge und darin, dass ihr sie in jeder Umgebung gleich abarbeitet. Partner sollen laut Microsoft zuerst die eigene Umgebung prüfen und dann mit Zustimmung jedes Kunden dessen Tenant. Gibt es glaubhafte Hinweise auf einen Angriff, geht Incident Response vor, und eingreifende Maßnahmen sollten erfahrene Leute übernehmen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:a4,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:a4" alt="Checkliste mit zwölf Schritten in fünf Gruppen: zuerst, Identitäten, Apps und Server, Perception, Türen schließen" class="wp-image-IMGID:a4"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Schritt 0: Zwei Notfallkonten anlegen</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Alle späteren Schritte setzen voraus, dass ihr euch selbst nicht aussperrt. Microsoft <a href="https://learn.microsoft.com/de-de/entra/identity/role-based-access-control/security-emergency-access" target="_blank" rel="noreferrer noopener">empfiehlt</a> mindestens zwei reine Cloud-Konten mit der Domain onmicrosoft.com und der Rolle Global Administrator, die keiner Person gehören. Geschützt werden sie mit Passkeys auf FIDO2-Schlüsseln, die getrennt und sicher verwahrt sind. Von Conditional-Access-Richtlinien, die die Anmeldung blockieren oder einschränken, nehmt ihr sie aus. Jede Anmeldung mit einem dieser Konten sollte einen Alarm auslösen. Wie ihr das einrichtet, zeigen wir in <a href="https://makecloudeasy.de/business-premium-teil-2-notfallkonten-mfa-passkeys/">Teil 2 unserer Business-Premium-Serie</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Eine Grenze nennt Microsoft auch: Notfallkonten sind kein sicherer Rückweg nach einer vollständigen Übernahme. Ein Angreifer mit Global-Admin-Rechten kann sie deaktivieren.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Schritt 1: Erste Prüfung auf Kompromittierung</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Bevor ihr härtet, prüft ihr, ob schon jemand drin ist. Die Checkliste nennt vier Stellen: unerwartete Zuweisungen von Admin-Rollen, neue Credentials, Besitzer oder Zustimmungen bei Apps, riskante Anmeldungen und offene Vorfälle in Defender sowie auf IIS-Servern Web Shells und ungewöhnliche Kindprozesse von w3wp.exe.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Mit den Admin-Rollen fangt ihr an, und zwar sofort. Die Audit-Logs in Entra reichen je nach Lizenz nur <a href="https://learn.microsoft.com/de-de/entra/identity/monitoring-health/reference-reports-data-retention" target="_blank" rel="noreferrer noopener">7 oder 30 Tage</a> zurück. Im Entra Admin Center seht ihr unter „Rollen und Administratoren“, wer heute welche Rolle hat, beginnend mit Global Administrator und Privileged Role Administrator. In den Audit-Logs filtert ihr auf die Kategorie RoleManagement und die Aktivitäten „Add member to role“ und „Add eligible member to role“. Mit Microsoft Graph PowerShell geht das auch als Abfrage. Das folgende Skript liest nur und braucht das Recht AuditLog.Read.All:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Connect-MgGraph -Scopes &quot;AuditLog.Read.All&quot; -NoWelcome
+$seit = (Get-Date).ToUniversalTime().AddDays(-30).ToString(&quot;yyyy-MM-ddTHH:mm:ssZ&quot;)
+Get-MgAuditLogDirectoryAudit -All -Filter &quot;category eq &#x27;RoleManagement&#x27; and activityDateTime ge $seit&quot; |
+  Where-Object { $_.ActivityDisplayName -match &#x27;^Add (eligible )?member to role&#x27; -and
+                 $_.ActivityDisplayName -notmatch &#x27;requested&#x27; } |
+  Select-Object ActivityDateTime, ActivityDisplayName,
+    @{n=&#x27;Ausgeloest von&#x27;; e={ if ($_.InitiatedBy.User.UserPrincipalName) { $_.InitiatedBy.User.UserPrincipalName } else { $_.InitiatedBy.App.DisplayName } }},
+    @{n=&#x27;Ziel&#x27;;  e={ ($_.TargetResources | Where-Object Type -ne &#x27;Role&#x27; | Select-Object -First 1).UserPrincipalName }},
+    @{n=&#x27;Rolle&#x27;; e={ ($_.TargetResources.ModifiedProperties | Where-Object DisplayName -eq &#x27;Role.DisplayName&#x27;).NewValue -replace &#x27;&quot;&#x27; }} |
+  Sort-Object ActivityDateTime -Descending | Format-Table -AutoSize</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Jeden Eintrag, den niemand erklären kann, klärt ihr mit dem Kunden. Findet ihr glaubhafte Hinweise auf einen Angriff, wechselt ihr in den Incident-Response-Modus: Bedrohung als aktiv annehmen, kompromittierte Apps eindämmen, die Identitäten zurückholen und eskalieren.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Schritte 2 bis 4: Identitäten absichern</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Schritt 2 ist phishing-resistente MFA für jedes Admin-Konto, also Passkeys, Windows Hello for Business oder zertifikatbasierte Anmeldung. Microsoft hat dafür eine <a href="https://learn.microsoft.com/de-de/entra/identity/conditional-access/policy-admin-phish-resistant-mfa" target="_blank" rel="noreferrer noopener">Conditional-Access-Vorlage für Administratoren</a>. Eine Push-Benachrichtigung in der Authenticator-App ist starke MFA, aber nicht phishing-resistent.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Schritt 3 ist eine Conditional-Access-Basis: MFA für alle Benutzer, Legacy-Authentifizierung und den Device Code Flow <a href="https://learn.microsoft.com/de-de/entra/identity/conditional-access/policy-block-authentication-flows" target="_blank" rel="noreferrer noopener">blockieren</a> und, wo Entra ID Protection lizenziert ist, risikobasierte Richtlinien. Wer Conditional Access nicht hat, schaltet laut Checkliste die Sicherheitsstandards ein, nachdem die Passkeys der Notfallkonten registriert sind. Wie ihr Richtlinien einführt, ohne euch auszusperren, steht in <a href="https://makecloudeasy.de/conditional-access-teil-3-sicher-einfuehren/">Teil 3 unserer Conditional-Access-Serie</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Schritt 4 heißt Admin-Rollen überwachen. Wo Privileged Identity Management im Einsatz ist, alarmiert ihr bei Rollen, die außerhalb von PIM vergeben werden. Ohne PIM wiederholt ihr die Prüfung aus Schritt 1 jede Woche. Hintergrund zu PIM und Admin-Rollen gibt es in <a href="https://makecloudeasy.de/business-premium-teil-3-conditional-access-sspr-admin-rollen/">Teil 3 der Business-Premium-Serie</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Schritt 5: Apps und ihre Identitäten absichern</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Apps melden sich mit eigenen Identitäten an, den Service Principals. Angreifer suchen gezielt nach überberechtigten Apps, ARTEX kann laut Microsoft auch selbst App-Credentials anlegen und privilegierte Rollen vergeben. Für jeden Kunden nennt die Checkliste vier Maßnahmen: Zustimmung zu Apps nur durch <a href="https://learn.microsoft.com/de-de/entra/identity/enterprise-apps/configure-user-consent" target="_blank" rel="noreferrer noopener">Administratoren</a>, ungenutzte Apps und Berechtigungen nach Rücksprache entfernen, Client-Secrets wo möglich durch Zertifikate ersetzen und App Governance in Defender einschalten, wo verfügbar. Die Bereitstellung kann laut Checkliste bis zu zehn Stunden dauern, startet also früh.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Ist eine App kompromittiert, hilft der <a href="https://techcommunity.microsoft.com/blog/microsoft-defender-experts/containment-and-recovery-operation-guidance-in-the-fight-against-agentic-intrusi/4582026" target="_blank" rel="noreferrer noopener">Leitfaden von Microsoft DART</a>. Ein gestohlenes Token bleibt gültig, auch wenn ihr die App deaktiviert oder das Secret tauscht, und widerrufen lässt es sich nicht. DART empfiehlt deshalb drei Schritte in dieser Reihenfolge: die Anmeldung an der Unternehmensanwendung blockieren, die App-Registrierung deaktivieren und alle Client-Secrets ersetzen. Danach bleibt alles 90 Minuten aus, damit die Tokens ablaufen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:a5,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:a5" alt="Die 90-Minuten-Regel: Anmeldung sperren, App deaktivieren, Secrets ersetzen und 90 Minuten warten" class="wp-image-IMGID:a5"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Schritte 6 und 7: Server patchen, Defender scharf stellen</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Schritt 6 ist der Ablauf aus der Grafik weiter oben: Server finden, internetnahe und geschäftskritische zuerst. Bei Verdacht isolieren und die IIS-Logs sichern, bevor ihr neu startet. Beide Updates installieren, den ganzen Server neu starten und prüfen, ob die Updates angekommen sind. Für das Finden und Prüfen eignet sich Defender Vulnerability Management, wie wir es in <a href="https://makecloudeasy.de/defender-for-endpoint-teil-6-schwachstellen-exposure-management/">Teil 6 der Defender-Serie</a> beschrieben haben.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Schritt 7 heißt EDR auf allen unterstützten Geräten und Servern und die <a href="https://learn.microsoft.com/de-de/defender-xdr/configure-attack-disruption" target="_blank" rel="noreferrer noopener">automatische Angriffsunterbrechung</a> konfigurieren und testen. Microsoft nennt dafür in der Anleitung zu den beiden Lücken konkrete Punkte: Defender Antivirus mit Cloud-Schutz, EDR im Blockiermodus, keine Ausnahmen für das temporäre Kompilierverzeichnis von ASP.NET und AMSI auf Exchange und SharePoint aktiv. Wie ihr Geräte und Server anbindet und was die Angriffsunterbrechung tut, steht in <a href="https://makecloudeasy.de/defender-for-endpoint-teil-3-geraete-onboarden/">Teil 3</a> und <a href="https://makecloudeasy.de/defender-for-endpoint-teil-8-vorfaelle-attack-disruption/">Teil 8</a> der Defender-Serie.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Schritte 8 und 9: Perception einsetzen</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Wer Microsoft 365 E5, E7 oder die Defender Suite hat, kann <a href="https://makecloudeasy.de/microsoft-perception-security-agenten-defender/">Microsoft Perception</a> einschalten. Die Einrichtung ist ein geführter Ablauf im Defender-Portal. Perception wird nach Verbrauch abgerechnet, die Checkliste rät deshalb, die Kostenschätzung vorher mit dem Kunden zu besprechen. Die Einrichtung legt Agenten-Identitäten in Entra an. Prüft, dass eure Conditional-Access-Richtlinien und Automatisierungen zum Aufräumen von Identitäten sie nicht blockieren. Mehr zur Einführung findet ihr in unserem Artikel <a href="https://makecloudeasy.de/microsoft-perception-einfuehren-erste-woche-soc/">zur ersten Woche im SOC</a> und bei <a href="https://learn.microsoft.com/en-us/security/agentic-security/agentic-security-get-started" target="_blank" rel="noreferrer noopener">Microsoft Learn</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Schritt 9 ist das Playbook „Protect against a threat“, gestartet mit dem ARTEX-Artikel von Microsoft. Vier Agenten prüfen dann, wo ihr für diese Bedrohung angreifbar seid, welche Änderungen die Angriffswege am stärksten unterbrechen und welche Erkennungsregeln fehlen. Zwei Hinweise aus der Checkliste: Alle vier Agenten müssen eingerichtet sein, auch der Recon Agent mit seiner zusätzlichen Konfiguration. Und jede vorgeschlagene Erkennung prüft ihr, bevor ihr sie speichert, weil Speichern sie aktiviert. Wie Microsoft das Playbook gegen ARTEX selbst getestet hat, zeigen wir in einem eigenen Artikel.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Schritte 10 und 11: Türen schließen, notfalls isolieren</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Schritt 10 betrifft die Zugänge mit der größten Reichweite. Laut DART-Leitfaden hat jede Identität mit einer Azure-Rolle auf der Ebene der Tenant-Root Zugriff auf alle darunterliegenden Ressourcen. Noch darüber liegt die Abrechnungsebene: Wer dort Rechte hat, kann Abonnements auf eure Kosten anlegen. Prüft außerdem Rollen und Zugänge in Key Vault, Storage, Bastion, Azure Arc und Intune und entfernt, was ihr nicht erklären könnt, nach Rücksprache mit dem Kunden. Tier-0-Systeme wie Domänencontroller, Entra Connect, AD FS und Zertifikatsdienste gehören in eigene Ressourcengruppen mit engem Zugriff und unveränderlichen Backups.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Schritt 11 ist der letzte Ausweg. Ein System, das sich weder patchen noch absichern lässt, nehmt ihr mit dem Verantwortlichen vom Netz oder kappt Netzwerkzugriff und Berechtigungen. Ein offenes System, das ihr nicht reparieren könnt, bleibt sonst eine offene Tür.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Zeitplan: was bis wann erledigt sein sollte</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Microsoft hängt an die Checkliste einen Zeitplan. Passt ihn an euren Change-Prozess an, aber verschiebt die ersten beiden Schritte nicht.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:a6,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:a6" alt="Zeitplan: 48 Stunden für Schritt 0 und 1, 7 Tage für Identitäten und Server, 15 Tage für Apps, Defender und Perception, 30 Tage für den Rest" class="wp-image-IMGID:a6"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Für kleine Unternehmen und MSPs</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Nicht jeder Kunde hat E5 oder eigene Security-Leute. Für kleine und mittlere Unternehmen nennt Microsoft als Priorität die Schritte 0 bis 7, 10 und 11, jeweils mit einer einfacheren Alternative, wo eine Funktion fehlt. MSPs sollen diese Schritte in jedem Tenant abarbeiten, für den sie berechtigt sind. Ein Partner, der selbst kompromittiert ist, gefährdet alle Kunden, die er verwaltet. Das ist der Grund, warum Microsoft Partner zuerst auf die eigene Umgebung schauen lässt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Für Gespräche mit kleinen Kunden hat Microsoft die Checkliste auf drei Aufgaben verdichtet: erkennen und patchen, schützen und stoppen, erkennen und reagieren. Als Beispiel für EDR nennt Microsoft dabei die Defender Suite for Business Premium.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:a7,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:a7" alt="Drei Aufgaben für kleine Unternehmen: erkennen und patchen, schützen und stoppen, auf Kompromittierung prüfen" class="wp-image-IMGID:a7"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Mehr Werkzeug für die Härtung findet ihr in <a href="https://aka.ms/securenow" target="_blank" rel="noreferrer noopener">Secure Now</a> im Defender-Portal. Microsoft fasst dort die Initiativen aus dem Blogbeitrag zusammen, von moderner Authentifizierung über internetnahe Systeme bis zu App-Hygiene.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Quellen</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><a href="https://www.microsoft.com/en-us/security/blog/2026/12/11/beyond-patching-protecting-your-business-against-ai-enabled-attacks-like-artex/" target="_blank" rel="noreferrer noopener">Microsoft Security Blog: Beyond patching, Protecting your business against AI-enabled attacks like ARTEX (11.12.2026)</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/" target="_blank" rel="noreferrer noopener">Microsoft Security Blog: Critical ASP.NET and IIS vulnerabilities, exploitation, mitigation and Microsoft Defender guidance (11.12.2026)</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/" target="_blank" rel="noreferrer noopener">Microsoft Security Blog: What defenders need to know about ARTEX (25.11.2026)</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://techcommunity.microsoft.com/blog/microsoft-defender-experts/containment-and-recovery-operation-guidance-in-the-fight-against-agentic-intrusi/4582026" target="_blank" rel="noreferrer noopener">Microsoft Defender Experts Blog: Containment and Recovery Operation Guidance in the Fight Against Agentic Intrusions (14.12.2026)</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748" target="_blank" rel="noreferrer noopener">Microsoft Security Update Guide: CVE-2026-142748</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519" target="_blank" rel="noreferrer noopener">Microsoft Security Update Guide: CVE-2026-105519</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/entra/identity/role-based-access-control/security-emergency-access" target="_blank" rel="noreferrer noopener">Microsoft Learn: Notfallzugriffskonten in Microsoft Entra ID verwalten</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/entra/identity/conditional-access/policy-admin-phish-resistant-mfa" target="_blank" rel="noreferrer noopener">Microsoft Learn: Phishing-resistente MFA für Administratoren</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/defender-xdr/configure-attack-disruption" target="_blank" rel="noreferrer noopener">Microsoft Learn: Automatische Angriffsunterbrechung konfigurieren</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/en-us/security/agentic-security/agentic-security-get-started" target="_blank" rel="noreferrer noopener">Microsoft Learn: Get started with Microsoft Perception</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
