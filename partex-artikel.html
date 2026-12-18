@@ -1,0 +1,123 @@
+<!-- wp:paragraph -->
+<p>In unserem Artikel zur <a href="https://makecloudeasy.de/artex-nemesiis-checkliste/">ARTEX-Checkliste</a> steht Microsoft Perception bei Schritt 9: das Playbook „Protect against a threat“ mit dem ARTEX-Artikel von Microsoft starten. Was dabei herauskommt, hat Microsoft selbst ausprobiert und am 29. November im Beitrag <a href="https://www.microsoft.com/en-us/security/blog/2026/11/29/defending-against-artex-with-microsoft-perception/" target="_blank" rel="noreferrer noopener">„Defending against ARTEX with Microsoft Perception“</a> veröffentlicht. Wir fassen zusammen, wie das Playbook arbeitet, was die beiden Testläufe ergeben haben und wie ihr die Zahlen lesen solltet. Microsoft schreibt selbst, dass sie keine Bewertung sind.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:feat,"sizeSlug":"full","linkDestination":"none","lightbox":{"enabled":true}} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:feat" alt="Titelbild: Microsoft Perception gegen ARTEX, Playbook Protect against a threat" class="wp-image-IMGID:feat"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Das Playbook „Protect against a threat“</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Das Playbook braucht eine einzige Eingabe: einen Bedrohungsartikel, ausgewählt aus der Liste in Defender oder als URL eingefügt. Danach arbeiten vier Agenten nacheinander. Der Threat Intelligence Agent zieht aus dem Artikel Akteure, Techniken und Indikatoren. Der Recon Agent schaut aus Sicht eines Angreifers auf eure Azure-Umgebung. Der Detection Authoring Agent prüft, welche Erkennungen fehlen, und schreibt Regeln. Der Posture Prioritization Agent ordnet am Ende, was ihr zuerst ändern solltet. Einen Überblick über alle Agenten haben wir in <a href="https://makecloudeasy.de/microsoft-perception-security-agenten-defender/">diesem Artikel</a> gegeben.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:p1,"sizeSlug":"full","linkDestination":"none","lightbox":{"enabled":true}} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:p1" alt="Ablauf des Playbooks: Threat-Artikel, Threat Intelligence, Recon, Detection Authoring und Posture Prioritization mit drei Leitfragen" class="wp-image-IMGID:p1"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Microsoft fasst den Zweck in drei Fragen: Sind wir angreifbar? Würden wir den Angriff sehen? Und was beheben wir zuerst? Getestet hat Microsoft das Playbook in einer internen Simulationsumgebung, die einem typischen Unternehmen ähneln soll, mit zwei verschiedenen Berichten über ARTEX.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Lauf 1: das Profil aus Defender</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Im ersten Lauf diente ein Aktivitätsprofil aus Defender Threat Intelligence als Eingabe, das den Missbrauch von ARTEX gegen den Finanzsektor beschreibt. Der Threat Intelligence Agent ordnete die Aktivität der Gruppe Storm-3358 zu, die Microsoft als finanziell motiviert beschreibt. Er fand 11 Techniken nach MITRE ATT&amp;CK und 8 IP-Adressen der Kampagne und lieferte zwei Hunting-Abfragen: eine für neue Dateien, die per curl geladen wurden, und eine, die die IP-Adressen in den Netzwerk-Logs der letzten 30 Tage sucht.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Der Recon Agent fand 183 aus dem Internet erreichbare Kandidaten. Auf seiner kurzen Liste standen vier Function Apps mit anonymem Zugriff, eine davon mit einer Route zum Hochladen von Screenshots, eine Upload-Operation in API Management über drei APIs ohne Abonnementpflicht und drei Storage-Konten mit öffentlichen Containern namens „financials“ und „staging“. Ob dort tatsächlich eine Upload- oder SSRF-Lücke steckt, konnte er aus den Konfigurationsdaten nicht bestätigen, und er hat das auch so geschrieben.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Der Detection Authoring Agent schlug 9 Erkennungen vor, die alle 11 Techniken abdecken. Drei hielt er für einsatzbereit, sechs brauchten Feinschliff. Wie viel Rauschen die Regeln erzeugen, war nur geschätzt, weil es im Demo-Tenant keinen Normalbetrieb als Vergleich gab. Zum Schluss ordnete der Posture Prioritization Agent 7 Risiken und bewertete den Tenant als angreifbar. Ganz oben standen API-Management-Operationen mit anonymem Zugriff, Web- und Function Apps ohne Plattform-Authentifizierung, aus dem Internet erreichbare VMs mit kritischen Lücken und bekanntem Exploit sowie Storage-Konten mit öffentlichem Zugriff oder Shared Key.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Lauf 2: ein Bericht von außen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Im zweiten Lauf nutzte Microsoft den ARTEX-Bericht eines anderen Sicherheitsanbieters. Der Threat Intelligence Agent beschrieb unter anderem das Auslesen von Source Maps und OpenAPI-Beschreibungen, Password Spraying, manipulierte OAuth-Callbacks und gefälschte JWTs. Er fand 5 IP-Adressen und 20 User Agents. Weil User Agents leicht zu ändern sind, setzte er beim Hunting auf Verhalten, etwa fehlgeschlagene Anmeldungen im Sekundenabstand über Hunderte Benutzer.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Der Recon Agent ging diesmal anders vor. Er fand 7 öffentliche Workloads mit verwalteten Identitäten, nahm für jede an, sie sei übernommen, und verfolgte, was die Identität erreichen kann. Heraus kamen ein Pfad mit hoher, zwei mit mittlerer und vier mit geringer Auswirkung. Auch das beruht nur auf Konfiguration, ausgenutzt wurde nichts. Der Detection Authoring Agent schlug 8 Erkennungen für 12 von 13 Techniken vor. Gegen 14 Tage Daten aus dem Demo-Tenant ergaben sie keinen einzigen Treffer. Der Posture Prioritization Agent ordnete 19 Risiken und bewertete den Tenant als deutlich angreifbar.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:p2,"sizeSlug":"full","linkDestination":"none","lightbox":{"enabled":true}} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:p2" alt="Vergleich der zwei Testläufe nach Threat Intelligence, Recon, Detection Authoring und Posture Prioritization" class="wp-image-IMGID:p2"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Für das eigene Vorgehen ist ein Hinweis aus der Microsoft-Checkliste für Partner wichtig: Die Analyse von Artikeln anderer Anbieter ist noch in der Vorschau. Für den Einsatz gegen ARTEX empfiehlt Microsoft deshalb den eigenen Artikel als Eingabe.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was in beiden Läufen oben stand</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Obwohl die Berichte sich unterschieden, landeten in beiden Läufen aus dem Internet erreichbare Function Apps ohne App-Authentifizierung nahe der Spitze. Microsoft zieht daraus einen Schluss, der über Perception hinausgeht: Jeder Lauf zeigt, wie der Tenant konfiguriert ist, und nicht, woher der Bericht stammt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:p3,"sizeSlug":"full","linkDestination":"none","lightbox":{"enabled":true}} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:p3" alt="Vier Prioritäten aus beiden Läufen: Function Apps, APIs, Storage und virtuelle Maschinen" class="wp-image-IMGID:p3"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Die vier Punkte könnt ihr auch ohne Perception prüfen: Function Apps und APIs ohne Authentifizierung, Storage mit öffentlichem Zugriff oder Shared Key und erreichbare VMs mit ausnutzbaren Lücken. Das deckt sich mit den Empfehlungen aus dem {a(B_BEYOND,"Microsoft-Beitrag vom 11. Dezember")}, die Angriffsfläche im Internet zu verkleinern.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Wie ihr die Zahlen lesen solltet</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Microsoft hängt an die Ergebnisse mehrere Einschränkungen, und die sind für eure Einordnung wichtig. Die Umgebung war simuliert, die Ergebnisse stehen also nicht für einen echten Produktivbetrieb. Recon arbeitet mit Konfigurationsdaten und hat nichts ausgenutzt. Die Rauschwerte der Erkennungen waren geschätzt. Und null Treffer in einem ruhigen Tenant zeigen laut Microsoft vor allem, dass die Abfragen ohne auffälliges Rauschen laufen, nicht dass ihr sicher seid.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:p4,"sizeSlug":"full","linkDestination":"none","lightbox":{"enabled":true}} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:p4" alt="Vier Einschränkungen: simulierte Umgebung, nur Konfigurationsdaten, geschätzte Rauschwerte, null Treffer sind kein Beweis" class="wp-image-IMGID:p4"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Für die Praxis heißt das: Das Playbook liefert eine gute Arbeitsliste, die Entscheidung bleibt bei euch. Was Perception darf und wo Menschen freigeben, beschreibt Microsoft in der <a href="https://makecloudeasy.de/microsoft-perception-application-card/">Application Card</a>, und wie ihr nachvollzieht, wer was getan hat, steht in unserem Artikel zum <a href="https://makecloudeasy.de/microsoft-perception-auditieren/">Audit von Perception</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">So startet ihr das Playbook selbst</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Microsoft empfiehlt, „Protect against a threat“ mit jedem ARTEX-Bericht zu starten, dem ihr vertraut, und es bei neuen Berichten zu wiederholen. Aus der Checkliste für Partner kommen zwei praktische Hinweise dazu. Alle vier Agenten müssen eingerichtet sein, auch der Recon Agent mit seiner zusätzlichen Konfiguration. Und jede vorgeschlagene Erkennung prüft ihr, bevor ihr sie speichert, weil Speichern sie aktiviert. Microsoft rät außerdem, das Playbook gemeinsam mit den Security Engineers des Kunden durchzugehen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:p5,"sizeSlug":"full","linkDestination":"none","lightbox":{"enabled":true}} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:p5" alt="Fünf Punkte für den eigenen Einsatz: Agenten einrichten, Microsoft-Artikel nutzen, mit dem Team arbeiten, Regeln prüfen, wiederholen" class="wp-image-IMGID:p5"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Wie ihr Perception einrichtet und in der ersten Woche einsetzt, haben wir in <a href="https://makecloudeasy.de/microsoft-perception-einfuehren-erste-woche-soc/">diesem Artikel</a> beschrieben. Wer die Agenten lieber aus VS Code oder einem KI-Assistenten heraus startet, findet den Weg im Artikel zum <a href="https://makecloudeasy.de/microsoft-perception-mcp-server/">Perception MCP-Server</a>. Den Einstieg bei Microsoft findet ihr unter <a href="https://learn.microsoft.com/en-us/security/agentic-security/agentic-security-get-started" target="_blank" rel="noreferrer noopener">Get started with Microsoft Perception</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Quellen</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><a href="https://www.microsoft.com/en-us/security/blog/2026/11/29/defending-against-artex-with-microsoft-perception/" target="_blank" rel="noreferrer noopener">Microsoft Security Blog: Defending against ARTEX with Microsoft Perception (29.11.2026)</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/" target="_blank" rel="noreferrer noopener">Microsoft Security Blog: What defenders need to know about ARTEX (25.11.2026)</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://www.microsoft.com/en-us/security/blog/2026/12/11/beyond-patching-protecting-your-business-against-ai-enabled-attacks-like-artex/" target="_blank" rel="noreferrer noopener">Microsoft Security Blog: Beyond patching, Protecting your business against AI-enabled attacks like ARTEX (11.12.2026)</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/en-us/security/agentic-security/agentic-security-get-started" target="_blank" rel="noreferrer noopener">Microsoft Learn: Get started with Microsoft Perception</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
