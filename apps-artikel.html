@@ -1,0 +1,267 @@
+<!-- wp:paragraph -->
+<p>Solitaire, Wetter, News und eine Handvoll Xbox-Komponenten: Auf einem frisch installierten Windows 11 liegen Apps, die auf einem Firmenrechner niemand braucht. Wer sie loswerden wollte, brauchte bisher eigene Skripte oder ein angepasstes Image. Seit Windows 11, Version 24H2, gibt es dafür eine Richtlinie. Ihr wählt in Intune aus, welche vorinstallierten Apps verschwinden sollen. Windows entfernt sie bei der nächsten Anmeldung und blockiert die Neuinstallation, solange die Richtlinie aktiv ist.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>In diesem Artikel zeigen wir, wie ihr vorinstallierte Apps entfernen könnt, mit Screenshots aus dem Intune Admin Center. Die Anregung kam aus einem <a href="https://globaladminstories.com/how-to-remove-preinstalled-apps-from-windows-11-with-intune/" target="_blank" rel="noreferrer noopener">Beitrag von Global Admin Stories</a>. Wir ergänzen ihn um die Voraussetzungen, den Weg zurück und die Kontrolle auf dem Client, jeweils mit den Angaben aus Microsoft Learn.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was die Richtlinie macht</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Microsoft nennt die Funktion <a href="https://learn.microsoft.com/de-de/windows/configuration/policy-based-inbox-app-removal/policy-based-inbox-app-removal" target="_blank" rel="noreferrer noopener">Policy-based in-box app removal</a>. Sie ist eine Geräterichtlinie mit zwei Listen. Die statische Liste enthält vorinstallierte Store-Apps, die ihr einzeln per Schalter auswählt. In die dynamische Liste tragt ihr den Package Family Name (PFN) weiterer MSIX- oder APPX-Apps ein. Diese zweite Liste kam in Intune mit dem <a href="https://learn.microsoft.com/de-de/intune/whats-new/" target="_blank" rel="noreferrer noopener">Service Release 2607 im Juli 2026</a> dazu.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Die Richtlinie ist opt-in. Ohne eure Konfiguration entfernt Windows gar nichts. Aktiviert ihr sie, entfernt Windows die ausgewählten Apps für alle Benutzer auf dem Gerät und verhindert, dass sie über den Store oder per Sideloading zurückkommen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Voraussetzungen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Laut <a href="https://learn.microsoft.com/de-de/windows/client-management/mdm/policy-csp-applicationmanagement#removedefaultmicrosoftstorepackages" target="_blank" rel="noreferrer noopener">Policy CSP ApplicationManagement</a> läuft die Einstellung nur auf Windows 11 ab Version 24H2 (Build 10.0.26100) und nur in den Editionen Enterprise, Education und IoT Enterprise. Windows 11 Pro ist nicht dabei. Intune wendet die Richtlinie nur auf passende Geräte an, alle anderen erscheinen im Gerätestatus als „Nicht anwendbar“.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:g1,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:g1" alt="Voraussetzungen: Windows 11 ab 24H2, Enterprise oder Education, Zuweisung an Gerätegruppen, Gerät in Intune registriert" class="wp-image-IMGID:g1"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Wichtig ist der Gerätekontext. Weist die Richtlinie Gerätegruppen zu, nicht Benutzergruppen. Bei hybrid eingebundenen Geräten solltet ihr euch außerdem für einen Weg entscheiden. Kommt dieselbe Einstellung per Intune und per Gruppenrichtlinie, gewinnt die Quelle, die zuletzt ankommt. Microsoft rät deshalb von der doppelten Konfiguration ab.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Welche Apps auf der Liste stehen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Die statische Liste im Einstellungskatalog umfasst 25 Apps. Sieben davon stehen auf „True“, sobald ihr die Einstellung aktiviert: News, Solitaire, Wetter und vier Xbox-Komponenten. Alle anderen stehen auf „False“, die entscheidet ihr selbst.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:g3,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:g3" alt="Statische App-Liste: sieben Apps vorausgewählt, vierzehn nach Bedarf, vier mit Warnhinweis" class="wp-image-IMGID:g3"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Achtet auf die Sternchen hinter den Namen. Ein Sternchen markiert eine App ohne Oberfläche. Zwei Sternchen bedeuten, dass die App der Standard-Handler für einen Dateityp oder ein Protokoll ist. Das betrifft Fotos, Kamera, Media Player und den Editor. Microsoft empfiehlt, diese vier nicht zu entfernen, weil das die Arbeit mit den betroffenen Dateien spürbar verschlechtern kann.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Noch ein Punkt, bevor ihr Schalter umlegt: Beim Entfernen löscht Windows auch die lokalen Daten der App. Wer Notizen in Sticky Notes hat, verliert sie. Sagt euren Benutzern also vorher Bescheid.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Schritt für Schritt: vorinstallierte Apps entfernen mit Intune</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">1. Profil im Einstellungskatalog anlegen</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Im Intune Admin Center geht ihr zu „Geräte &gt; Konfiguration“ und wählt „Erstellen &gt; Neue Richtlinie“. Als Plattform nehmt ihr „Windows 10 und höher“, als Profiltyp den „Einstellungskatalog“.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:s01,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:s01" alt="Intune Admin Center: Profil erstellen mit Plattform Windows 10 und höher und Profiltyp Einstellungskatalog" class="wp-image-IMGID:s01"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">2. Name und Beschreibung</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Gebt der Richtlinie einen Namen, den ihr später wiederfindet. Wir halten uns an das Schema aus unserer <a href="https://makecloudeasy.de/intune-baselines-teil-1-sicherheitsbaseline-drei-stufen/">Serie zu den Intune-Baselines</a> und beginnen mit „WIN -“. In die Beschreibung gehört, für welche Geräte die Richtlinie gedacht ist.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:s02,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:s02" alt="Schritt Grundlagen mit dem Namen WIN - Vorinstallierte Apps entfernen und einer kurzen Beschreibung" class="wp-image-IMGID:s02"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">3. Einstellung suchen</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Unter „Konfigurationseinstellungen“ öffnet ihr „Einstellungen hinzufügen“ und sucht nach „Remove Microsoft Store apps“. Die Einstellung liegt unter „Administrative Vorlagen\Windows-Komponenten\Bereitstellung von App-Paketen“ und heißt „Remove Microsoft Store apps with dynamic list“. Setzt den Haken und schließt die Auswahl.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:s03,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:s03" alt="Einstellungsauswahl mit Suchbegriff Remove Microsoft Store apps und dem Treffer Remove Microsoft Store apps with dynamic list" class="wp-image-IMGID:s03"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">4. Apps auswählen</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Stellt den Hauptschalter auf „Enabled“. Darunter erscheint die statische Liste, jede App mit eigenem Schalter. „True“ heißt entfernen, „False“ heißt behalten. Prüft die Vorauswahl und ergänzt, was in eurer Umgebung keinen Platz hat.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:s04,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:s04" alt="Aktivierte Einstellung mit den ersten Apps der Liste, Microsoft News, Solitaire Collection und MSN Weather stehen auf True" class="wp-image-IMGID:s04"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">5. Weitere Apps über die dynamische Liste</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Weiter unten steht das Feld „Specify additional package family names to remove“. Hier tragt ihr Apps ein, die nicht auf der statischen Liste stehen, eine PFN pro Zeile. Die PFN findet ihr auf einem Referenzgerät mit PowerShell. Das Beispiel von Microsoft sucht nach dem Editor, ersetzt „Notepad“ einfach durch den Namen eurer App:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Get-AppxPackage *Notepad* | Select-Object PackageFamilyName</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:image {"id":IMGID:s05,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:s05" alt="Untere Hälfte der App-Liste mit dem Feld Specify additional package family names to remove" class="wp-image-IMGID:s05"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Nicht jede PFN lässt sich entfernen. Systemkomponenten und KI-Komponenten von Windows ignoriert die Richtlinie und schreibt dazu einen Eintrag in die Ereignisanzeige. Dazu gleich mehr im Abschnitt zur Kontrolle.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">6. Zuweisen</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Bereichstags könnt ihr überspringen, wenn ihr sie nicht nutzt. Unter „Zuweisungen“ wählt ihr eine Gerätegruppe. Fangt mit einer kleinen Pilotgruppe an, denn entfernte Apps kommen nicht von allein zurück.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:s06,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:s06" alt="Schritt Zuweisungen mit eingeschlossenen und ausgeschlossenen Gruppen, noch ohne Auswahl" class="wp-image-IMGID:s06"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Mit einem <a href="https://learn.microsoft.com/de-de/intune/fundamentals/filters/ref-device-properties" target="_blank" rel="noreferrer noopener">Zuweisungsfilter</a> begrenzt ihr die Richtlinie auf die passenden Editionen. Die Eigenschaft heißt „operatingSystemSKU“, die Werte „Enterprise“ und „Education“ stehen so in der Microsoft-Dokumentation:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>(device.operatingSystemSKU -in [&quot;Enterprise&quot;, &quot;Education&quot;])</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:image {"id":IMGID:s07,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:s07" alt="Filter erstellen: Regel mit der Eigenschaft operatingSystemSKU, Operator In und den Werten Enterprise und Education" class="wp-image-IMGID:s07"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Microsoft weist auf noch einen Fall hin. Während die neue Version der Einstellung ausgerollt wird, können Geräte unterschiedliche CSP-Versionen kennen. Bekommt ein Gerät eine Richtlinie, die nicht zu seinem Schema passt, wendet es sie nicht an. Habt ihr schon eine Richtlinie mit der älteren Einstellung „Remove default Microsoft Store packages from the system“, lasst sie für ältere Geräte stehen und legt für neuere eine eigene an. Getrennt wird über Filter, etwa nach Betriebssystemversion.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">7. Überprüfen und erstellen</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Auf der letzten Seite seht ihr alle Schalter noch einmal im Überblick. Mit „Erstellen“ speichert ihr die Richtlinie, und die zugewiesenen Geräte holen sie sich beim nächsten Sync.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was danach passiert</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Nach dem Sync ist die Richtlinie auf dem Gerät, die Apps sind aber noch da. Windows entfernt sie erst bei bestimmten Anlässen: beim OOBE, bei der Anmeldung nach einem Upgrade des Betriebssystems und bei der Anmeldung nach einer Änderung der Richtlinie. Wer angemeldet bleibt, behält die Apps also bis zur nächsten Abmeldung.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:g2,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:g2" alt="Ablauf in fünf Schritten: Richtlinie anlegen, zuweisen, Gerät synchronisiert, Anmeldung oder OOBE, Neuinstallation blockiert" class="wp-image-IMGID:g2"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Für neue Geräte mit Autopilot lohnt sich die Enrollment Status Page. Ist sie so eingestellt, dass sie bis zum Abschluss der Gerätekonfiguration wartet, kommt die Richtlinie vor der ersten Anmeldung an, und die Apps tauchen gar nicht erst auf. Ohne diese Einstellung kann es passieren, dass die Apps bis zur zweiten Anmeldung sichtbar bleiben. Wann eure Geräte Änderungen ziehen dürfen, steuert ihr übrigens unabhängig davon, zum Beispiel über die <a href="https://makecloudeasy.de/intune-wartungsfenster-windows-updates/">Wartungsfenster in Intune</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">So kontrolliert ihr das Ergebnis</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Im Intune Admin Center öffnet ihr die Richtlinie und schaut in den Gerätestatus. Geräte mit 24H2 und passender Edition sollten „Erfolgreich“ melden. Steht dort „Nicht anwendbar“, prüft Version, Edition und Zuweisung.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Auf dem Client gibt es drei Stellen. In der Registry legt die Richtlinie Werte unter HKLM\SOFTWARE\Policies\Microsoft\Windows\Appx\RemoveDefaultMicrosoftStorePackages an. Mit PowerShell vergleicht ihr die installierten Pakete vor und nach der Anmeldung:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Get-AppxPackage -AllUsers | Select Name, IsPartOfSystem</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Die meisten Details liefert die Ereignisanzeige unter „Anwendungs- und Dienstprotokolle &gt; Microsoft &gt; Windows &gt; AppxDeployment-Server &gt; Operational“.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:g4,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:g4" alt="Kontrolle: Event-IDs 606, 614, 762, 873, 874 und 875, dazu Registry-Pfad, PowerShell-Befehl und Gerätestatus in Intune" class="wp-image-IMGID:g4"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Event-ID</th><th>Bedeutung</th></tr></thead><tbody><tr><td>606</td><td>App bei der ersten Anmeldung nach dem OOBE entfernt</td></tr><tr><td>614</td><td>Entfernung bei der ersten Anmeldung nach dem OOBE fehlgeschlagen</td></tr><tr><td>762</td><td>Installation blockiert, weil die Richtlinie die App entfernt</td></tr><tr><td>873</td><td>PFN aus der dynamischen Liste ist eine Systemkomponente und wurde nicht entfernt</td></tr><tr><td>874</td><td>PFN gehört zu einer KI-Komponente, die sich nicht entfernen lässt</td></tr><tr><td>875</td><td>PFN in der dynamischen Liste ist fehlerhaft, keine Aktion</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Versucht ein Benutzer, eine entfernte App aus dem Store zu installieren, bricht die Installation ab. Im Startmenü kann dann eine graue Kachel als Platzhalter übrig bleiben. Die kann der Benutzer selbst entfernen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Eine App zurückholen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Irgendwann braucht doch jemand den Rechner oder die Kamera. Den Schalter zurück auf „False“ zu stellen reicht dafür nicht. Die Richtlinie hebt damit nur die Sperre auf, die App kommt nicht von selbst zurück.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:g5,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:g5" alt="Rückweg in drei Schritten: Sperre in der Richtlinie aufheben, Gerät synchronisieren, App neu installieren" class="wp-image-IMGID:g5"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Ihr stellt die App in der Richtlinie auf „False“ oder löscht ihre PFN aus der dynamischen Liste. Dann synchronisiert ihr das Gerät. Danach lässt sich die App wieder installieren, über den Microsoft Store, ein ISO oder ein Verwaltungstool wie eine Win32-App in Intune.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Unsere Empfehlung</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Startet mit der Vorauswahl von Microsoft. News, Solitaire, Wetter und die Xbox-Komponenten vermisst auf einem Firmenrechner selten jemand.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Lasst die vier Apps mit zwei Sternchen auf „False“, solange ihr keinen eigenen Ersatz für die Dateitypen verteilt.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Testet jede Änderung erst in einer Pilotgruppe. Entfernte Apps kommen nur über eine neue Installation zurück.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Kündigt die Richtlinie vorher an, damit niemand lokale App-Daten verliert, die er noch braucht.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Begrenzt die Zuweisung per Filter auf Enterprise und Education und trennt ältere und neuere Builds, solange beide CSP-Versionen im Umlauf sind.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Setzt die Einstellung pro Gerät nur über einen Weg, Intune oder Gruppenrichtlinie.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Quellen</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/windows/configuration/policy-based-inbox-app-removal/policy-based-inbox-app-removal" target="_blank" rel="noreferrer noopener">Microsoft Learn: Policy-based in-box app removal</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/windows/client-management/mdm/policy-csp-applicationmanagement#removedefaultmicrosoftstorepackages" target="_blank" rel="noreferrer noopener">Microsoft Learn: Policy CSP ApplicationManagement, RemoveDefaultMicrosoftStorePackages</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/intune/whats-new/" target="_blank" rel="noreferrer noopener">Microsoft Learn: Neuerungen in Microsoft Intune, Service Release 2607</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/intune/fundamentals/filters/ref-device-properties" target="_blank" rel="noreferrer noopener">Microsoft Learn: Geräteeigenschaften für Zuweisungsfilter in Intune</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/intune/device-configuration/settings-catalog/" target="_blank" rel="noreferrer noopener">Microsoft Learn: Einstellungskatalog in Intune</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://globaladminstories.com/how-to-remove-preinstalled-apps-from-windows-11-with-intune/" target="_blank" rel="noreferrer noopener">Global Admin Stories: How to remove preinstalled apps from Windows 11 with Intune</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
