@@ -1,0 +1,210 @@
+<!-- wp:paragraph -->
+<p>In unserem Artikel <a href="https://makecloudeasy.de/microsoft-perception-auditieren/">Microsoft Perception auditieren</a> ging es um die Frage, wer eine Session gestartet und wer einer Aktion zugestimmt hat. Dieser Artikel dreht die Perspektive um. Wir schauen auf die Agenten selbst: Unter welchen Identitäten laufen sie, welche Spuren hinterlassen sie im Tenant, und wie seht ihr nach, was die Perception-Agenten tatsächlich abgefragt und verändert haben?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Das ist mehr als Neugier. Die Agenten lesen Daten aus Defender, Entra und Azure, sie bewerten Alerts und schlagen Regeln vor. Wer ihre Ergebnisse prüfen will, muss nachvollziehen können, worauf sie beruhen. Microsoft schreibt selbst, dass die Ausgaben der Agenten falsch sein können und ihr die Belege prüfen sollt, bevor ihr auf eine Schlussfolgerung hin handelt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Welche Perception-Agenten es gibt und was sie verändern dürfen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Laut den <a href="https://learn.microsoft.com/de-de/security/agentic-security/agentic-security-concepts" target="_blank" rel="noreferrer noopener">Grundbegriffen von Perception</a> teilen sich die Agenten in drei Teams auf. Das Red Team schaut mit den Augen eines Angreifers auf eure Umgebung, das Blue Team erkennt und untersucht, das Green Team härtet. Einen ausführlichen Überblick haben wir zum Start in <a href="https://makecloudeasy.de/microsoft-perception-security-agenten-defender/">Perception im Überblick</a> gegeben.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:c1,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:c1" alt="Die Perception-Agenten nach Teams: Recon Agent im Red Team, Triage, Threat Intelligence, Attack Investigation und Detection Authoring im Blue Team, Posture Prioritization und Identity Risk Reduction im Green Team" class="wp-image-IMGID:c1"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Für das Audit zählt vor allem die letzte Zeile jeder Karte. Der <a href="https://learn.microsoft.com/de-de/security/agentic-security/detection-authoring-agent" target="_blank" rel="noreferrer noopener">Detection Authoring Agent</a> schlägt Erkennungsregeln nur vor. Laut Microsoft legt er nie selbst Regeln an und ändert keine. Aktiv wird eine Regel erst, wenn jemand sie im Assistenten für benutzerdefinierte Erkennungen öffnet, prüft und speichert. Der Identity Risk Reduction Agent schlägt Conditional-Access-Änderungen vor, die Admins freigeben müssen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Anders der Triage Agent. Er ändert den Status von Alerts. Im <a href="https://learn.microsoft.com/de-de/security/agentic-security/operations/agentic-operating-model" target="_blank" rel="noreferrer noopener">Betriebsmodell für Perception</a> weist Microsoft darauf hin, dass ein Stopp des Agenten frühere Entscheidungen nicht rückgängig macht. Ihr braucht also eine verantwortliche Person und einen Weg, falsche Urteile zurückzunehmen. Der Recon Agent arbeitet laut <a href="https://learn.microsoft.com/de-de/security/agentic-security/recon-agent-setup" target="_blank" rel="noreferrer noopener">Setup-Anleitung</a> nur lesend, mit Graph-Berechtigungen wie User.Read.All, Policy.Read.All und RoleManagement.Read.Directory sowie den Azure-Rollen Reader, Key Vault Reader, Log Analytics Reader und Security Reader.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Zwei Identitäten pro Agent</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Jeder Agent läuft unter einer eigenen Identität. Auf der Detailseite eines Agenten zeigt Perception im Bereich „Identity“ zwei IDs: die Agent-ID und die ID des „agentic user“. Beide könnt ihr mit „Copy ID“ kopieren, so steht es in der <a href="https://learn.microsoft.com/de-de/security/agentic-security/agentic-security-permissions" target="_blank" rel="noreferrer noopener">Doku zu Berechtigungen und Zugriff</a>. Dahinter stecken zwei Objekte in Entra ID, eine Agent Identity und ein Benutzerkonto des Agenten.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:c2,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:c2" alt="Agent Identity und Agent User mit den Stellen, an denen sie in Entra-Audit, Sign-in-Logs, Graph-Logs und Advanced Hunting auftauchen" class="wp-image-IMGID:c2"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Das hat Folgen für die Suche. Laut den <a href="https://learn.microsoft.com/de-de/entra/agent-id/sign-in-audit-logs-agents" target="_blank" rel="noreferrer noopener">Entra-Agent-ID-Logs</a> erscheinen Aktionen einer Agent Identity im Audit-Log als Ereignisse eines Service Principals, Aktionen des Agent Users als Benutzerereignisse. In den Graph-Aktivitätsprotokollen landet die Agent Identity als Anwendung mit ihrer ID im Feld appId, der Agent User als Benutzer im Feld UserID, so beschreibt es die <a href="https://learn.microsoft.com/de-de/entra/agent-id/faq" target="_blank" rel="noreferrer noopener">FAQ zu Agent ID</a>. Wer nur nach einer der beiden IDs sucht, sieht also nur einen Teil von dem, was der Agent getan hat.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Der Recon Agent ist eine Ausnahme: Er nutzt nur eine Agent Identity, weil Agent User seine lesenden Operationen nicht unterstützen. In den Sign-in-Logs von Entra filtert ihr über „Agent type“ nach „Agent Identity“ oder „Agent ID user“. Im Audit-Log zeigt das Feld agentType, ob und welche Art von Agent beteiligt war.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Noch ein Punkt aus der Doku, der in der Praxis oft übersehen wird: Agenten erben nicht die Rechte des Analysten, der die Session startet. Sie sehen nur Daten, für die ihre eigene Identität berechtigt ist. Ohne Zugriff auf eure Gerätegruppen in Defender for Endpoint arbeiten die Agenten nur mit Geräten ohne Gruppe, und die Ergebnisse bleiben lückenhaft.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Wo die Spuren der Agenten liegen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Die Arbeit eines Agenten verteilt sich auf mehrere Protokolle. Keines zeigt alles, zusammen ergeben sie ein brauchbares Bild.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:c3,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:c3" alt="Sechs Quellen für Agentenaktivität: Perception-Session, Purview Audit, CloudAppEvents, GraphAPIAuditEvents, Entra-Logs und AgentsInfo" class="wp-image-IMGID:c3"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Am nächsten an der Arbeit des Agenten ist die Session in Perception selbst. Jeder Playbook-Lauf erzeugt eine Session mit Aktivitäten, Befunden, Entscheidungen und Freigaben. Im <a href="https://learn.microsoft.com/de-de/purview/audit-log-activities" target="_blank" rel="noreferrer noopener">Purview-Audit-Log</a> gibt es eigene Operationen für Tool-Läufe der Sentinel-MCP-Werkzeuge: SentinelAIToolRunStarted und SentinelAIToolRunCompleted. Agentenverwaltung und Interaktionen in Security Copilot stehen dort ebenfalls.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Im Advanced Hunting landen Microsoft-365-Audit-Ereignisse in der Tabelle CloudAppEvents, sofern der Connector in Defender for Cloud Apps die Aktivitäten sammelt. Für Agenten auf Basis von <a href="https://learn.microsoft.com/de-de/microsoft-agent-365/developer/microsoft-opentelemetry" target="_blank" rel="noreferrer noopener">Agent 365</a> dokumentiert Microsoft dort die ActionTypes InvokeAgent, InferenceCall und ExecuteToolBySDK. Graph-Aufrufe stehen in <a href="https://learn.microsoft.com/de-de/defender-xdr/advanced-hunting-graphapiauditevents-table" target="_blank" rel="noreferrer noopener">GraphAPIAuditEvents</a>, mit Methode, Endpunkt und Statuscode. Was abgefragt und zurückgegeben wurde, steht dort nicht drin.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Drei Abfragen für das Audit der Agenten</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Die folgenden Abfragen haben wir im Advanced Hunting unseres Demo-Tenants auf Syntax und Spalten geprüft. Sie ergänzen die Abfragen aus dem ersten Audit-Artikel.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Abfrage 1: Welche Felder stecken in den Tool-Läufen?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Bevor ihr einzelne Felder auswertet, lohnt ein Blick darauf, was überhaupt drinsteht. Die Abfrage listet für jeden Aufrufer die Felder in RawEventData auf.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>// Welche Felder stecken in den Tool-Läufen? Erst ansehen, dann gezielt auslesen
+CloudAppEvents
+| where Timestamp &gt; ago(30d)
+| where ActionType in (&quot;SentinelAIToolRunStarted&quot;, &quot;SentinelAIToolRunCompleted&quot;)
+| extend Felder = bag_keys(RawEventData)
+| summarize Laeufe = count(), Felder = make_set(Felder), Zuletzt = max(Timestamp)
+    by ActionType, AccountDisplayName, AccountObjectId
+| order by Laeufe desc</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Achtet beim Auswerten darauf, dass die Eingaben der Werkzeuge vertrauliche Werte enthalten können, etwa Benutzernamen, Gerätenamen oder IP-Adressen. Behandelt die Ergebnisse so sorgfältig wie die Incidents selbst.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Abfrage 2: Was hat ein Agent über Graph gelesen und geschrieben?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Tragt die beiden IDs von der Detailseite des Agenten ein. Die Abfrage trennt lesende von schreibenden Aufrufen. Die schreibenden sind die, die ihr regelmäßig ansehen solltet.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>// Graph-Aufrufe eines Perception-Agenten, getrennt nach lesend und schreibend
+let AgentIds = dynamic([&quot;&lt;Agent-ID aus Perception&gt;&quot;, &quot;&lt;ID des agentic user&gt;&quot;]);
+GraphAPIAuditEvents
+| where Timestamp &gt; ago(7d)
+| where ServicePrincipalId in (AgentIds) or ApplicationId in (AgentIds) or AccountObjectId in (AgentIds)
+| extend Art = iff(RequestMethod == &quot;GET&quot;, &quot;lesend&quot;, &quot;schreibend&quot;)
+| extend Endpunkt = tostring(split(tostring(parse_url(RequestUri).Path), &quot;/&quot;, 2)[0])
+| summarize Aufrufe = count(), Fehler = countif(toint(ResponseStatusCode) &gt;= 400),
+            Beispiele = make_set(RequestUri, 5)
+            by Art, RequestMethod, Endpunkt
+| order by Art desc, Aufrufe desc</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Die Spalte Fehler zeigt auch abgelehnte Aufrufe. Der Statuscode 429 bedeutet bei der Hunting-API, dass das Kontingent des Tenants erschöpft ist. Laut <a href="https://learn.microsoft.com/de-de/graph/api/resources/security-api-overview" target="_blank" rel="noreferrer noopener">Microsoft</a> sind mindestens 45 Aufrufe pro Minute und Tenant möglich, dazu kommt ein CPU-Kontingent, das sich alle 15 Minuten erneuert.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Abfrage 3: Welche Agenten kennt Defender?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Die Tabelle <a href="https://learn.microsoft.com/de-de/defender-xdr/advanced-hunting-agentsinfo-table" target="_blank" rel="noreferrer noopener">AgentsInfo</a> ist das Inventar der Agenten mit Berechtigungen, Werkzeugen und MCP-Servern. Ein Hinweis aus unserem Test: In unserem Tenant heißen die Spalten Name und EntraAgentID, die Doku nennt sie AgentName und EntraAgentId. Prüft mit „AgentsInfo | getschema“, welche Namen bei euch gelten.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>// Inventar: welche Agenten kennt Defender, mit welchen Werkzeugen und Berechtigungen?
+AgentsInfo
+| summarize arg_max(Timestamp, *) by AgentId
+| project Name, Platform, LifecycleStatus, EntraAgentID, Permissions, DeclaredTools, McpServers, LastUpdatedDateTime
+| order by Name asc</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>In unserem Demo-Tenant lieferte die Abfrage 18 Agenten, darunter auch lokal erkannte Agenten auf Endgeräten. Das Inventar beschränkt sich also nicht auf Perception. Wer Perception-Agenten zusätzlich über MCP aus VS Code oder anderen Werkzeugen startet, wie in unserem <a href="https://makecloudeasy.de/microsoft-perception-mcp-server/">Artikel zum Perception-MCP-Server</a> beschrieben, sollte auch diese Aufrufer im Blick behalten.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Eine Prüfroutine für die Agenten</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Microsoft empfiehlt im <a href="https://learn.microsoft.com/de-de/security/agentic-security/perception-soc-quickstart" target="_blank" rel="noreferrer noopener">Quickstart für den Betrieb</a>, Urteile des Triage Agents in jeder Schicht stichprobenartig zu prüfen und Korrekturen festzuhalten. Daraus haben wir eine Routine in drei Rhythmen abgeleitet. Sie passt zu dem Ablauf, den wir in <a href="https://makecloudeasy.de/microsoft-perception-einfuehren-erste-woche-soc/">Perception einführen: die erste Woche im SOC</a> beschrieben haben.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:c4,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:c4" alt="Prüfroutine für Perception-Agenten: jede Schicht Ergebnisse prüfen, jede Woche Spuren abgleichen, jeden Monat Rechte und Inventar" class="wp-image-IMGID:c4"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Wenn eine Session plötzlich fehlschlägt, obwohl sie vorher lief, nennt Microsoft eine typische Ursache: Eine Identitätsrichtlinie im Tenant hat die Agent Identity oder den Agent User deaktiviert oder blockiert. Sucht dann beide IDs im Entra Admin Center und prüft im Audit-Log, was sie verändert hat.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Unsere Empfehlung</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Kopiert für jeden aktiven Agenten beide IDs und legt sie in eurer Dokumentation ab. Ohne sie findet ihr die Spuren nicht.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Wertet schreibende Graph-Aufrufe der Agenten wöchentlich aus, beim Triage Agent zusätzlich die geänderten Alerts.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Legt fest, wer falsche Urteile des Triage Agents zurücknimmt. Ein Stopp des Agenten reicht dafür nicht.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Gebt den Agenten bewusst Zugriff auf Gerätegruppen und Sentinel-Daten. Sonst arbeiten sie mit Lücken.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Schützt die Abfrageergebnisse wie Incident-Daten, sie enthalten Benutzernamen, Geräte und IP-Adressen.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Quellen</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/security/agentic-security/agentic-security-concepts" target="_blank" rel="noreferrer noopener">Microsoft Learn: Key concepts in Perception</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/security/agentic-security/agentic-security-permissions" target="_blank" rel="noreferrer noopener">Microsoft Learn: Permissions and access in Microsoft Perception</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/security/agentic-security/detection-authoring-agent" target="_blank" rel="noreferrer noopener">Microsoft Learn: Detection Authoring Agent</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/security/agentic-security/recon-agent-setup" target="_blank" rel="noreferrer noopener">Microsoft Learn: Set up and manage the Recon Agent</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/security/agentic-security/operations/agentic-operating-model" target="_blank" rel="noreferrer noopener">Microsoft Learn: Understand the agentic security operating model</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/security/agentic-security/perception-soc-quickstart" target="_blank" rel="noreferrer noopener">Microsoft Learn: Microsoft Perception operations quickstart</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/purview/audit-log-activities" target="_blank" rel="noreferrer noopener">Microsoft Learn: Audit log activities</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/entra/agent-id/sign-in-audit-logs-agents" target="_blank" rel="noreferrer noopener">Microsoft Learn: Microsoft Entra Agent ID logs</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/defender-xdr/advanced-hunting-graphapiauditevents-table" target="_blank" rel="noreferrer noopener">Microsoft Learn: GraphAPIAuditEvents</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/defender-xdr/advanced-hunting-agentsinfo-table" target="_blank" rel="noreferrer noopener">Microsoft Learn: AgentsInfo</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
