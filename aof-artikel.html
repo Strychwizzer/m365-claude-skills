@@ -1,0 +1,242 @@
+<!-- wp:paragraph -->
+<p>Mit ARTEX hat Microsoft im Dezember gezeigt, wie Angreifer KI-Agenten für ganze Angriffsketten einsetzen. Dazu haben wir eine <a href="https://makecloudeasy.de/artex-nemesiis-checkliste/">Checkliste zu ARTEX und NemesIIS</a> veröffentlicht. Kurz vor Weihnachten hat Microsoft zwei weitere Analysen nachgelegt. Die erste beschreibt CyberStrikeAI, ein zweites Framework dieser Art. Die zweite wertet Chatprotokolle aus, die Angreifer auf ihren eigenen Servern liegen gelassen haben. Zusammen zeigen sie, wie solche Angriffe ablaufen, was sie kosten und woran ihr sie erkennt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>In diesem Artikel fassen wir beide Analysen zusammen, ergänzen drei Hunting-Abfragen, die wir im Demo-Tenant getestet haben, und ordnen die Empfehlungen von Microsoft nach Bereichen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was CyberStrikeAI ist</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Microsoft nennt solche Werkzeuge Agentic Offensive Frameworks, kurz AOF. Laut dem <a href="https://www.microsoft.com/en-us/security/blog/2026/12/21/beyond-artex-what-cyberstrikeai-teaches-defenders-about-agentic-offensive-frameworks/" target="_blank" rel="noreferrer noopener">Microsoft Security Blog vom 21. Dezember</a> erschien CyberStrikeAI Ende 2025 als Open-Source-Plattform für Penetrationstests auf GitHub. Es ist überwiegend in Go geschrieben und läuft als selbst gehostete Webanwendung. Das Framework koordiniert KI-Agenten mit einer Reihe von Sicherheitswerkzeugen und sammelt Befunde und Belege an einer Stelle. Die Agenten rufen ihre Werkzeuge über MCP-Dienste auf, also über dasselbe Model Context Protocol, das auch Copilot-Agenten und Entwicklerwerkzeuge nutzen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Im September 2026 hat ThreatBook das Projekt übernommen und die Open-Source-Version am 26. November eingestellt. Verkauft wird seitdem eine geschlossene Pro-Version. Inoffizielle Kopien des alten Codes sind trotzdem weiter im Umlauf, genau wie bei ARTEX. Microsoft nennt außerdem HexStrike AI und PentAGI als weitere Frameworks dieser Klasse.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Freigabeschritte, Werkzeug-Allowlists und Audit-Logs sind eingebaut. Microsoft schreibt dazu trocken, diese Schutzmechanismen seien nur so stark wie ihre Konfiguration. Ob sie aktiv sind, entscheidet bei einem Angriff der Angreifer selbst.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Der Fall beim Internetanbieter</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Microsoft beschreibt einen Angriff auf einen Internetanbieter, den es mit CyberStrikeAI in Verbindung bringt, ohne ihn als bestätigt zu bezeichnen. Einstieg war eine selbst entwickelte PHP-Anwendung, die aus dem Internet erreichbar war und Befehle auf einem Linux-Server zuließ. Danach ging es schnell.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:a1,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:a1" alt="Zeitstrahl des Angriffs: Einstieg über PHP-App, nach etwa 7 Minuten Zugangsdaten und Kundendaten, nach 13 Minuten Web Shells auf drei weiteren Servern, danach Nachjustieren und internes Relais" class="wp-image-IMGID:a1"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Etwa sieben Minuten nach dem ersten wiederhergestellten Befehl waren Konfigurationsdateien gelesen, die Zugangsdaten zur Datenbank gefunden und Kundendaten abgefragt. Nach 13 Minuten lagen PHP-Web-Shells auf drei weiteren Servern. Wenn etwas nicht klappte, wechselte der Angreifer Zugangsdaten, Verbindungsparameter oder Werkzeuge. Als ausgehende Verbindungen auf zwei Servern scheiterten, richtete er innerhalb von Minuten einen kompromittierten Server als internes Relais ein.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Microsoft schreibt, KI habe den Angriff möglicherweise beschleunigt, die Telemetrie zeige aber keine volle Autonomie. Interessant ist das Ende der Geschichte: Später ersetzte der Angreifer die CyberStrikeAI-Konsole auf derselben Infrastruktur durch „Hounded“, eine umbenannte und veränderte ARTEX-Version. Die Frameworks sind also austauschbar, die Abläufe bleiben ähnlich.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Phase</th><th>MITRE ATT&CK</th><th>Was passiert</th></tr></thead><tbody><tr><td>Erstzugriff</td><td>T1190</td><td>Schwachstelle in einer öffentlichen Anwendung</td></tr><tr><td>Ausführung</td><td>T1059</td><td>Befehle über Kommandozeile und Skripte</td></tr><tr><td>Persistenz</td><td>T1505.003, T1098.004, T1053.003</td><td>Web Shell, SSH-Schlüssel in authorized_keys, Cron-Job</td></tr><tr><td>Rechteausweitung</td><td>T1548.003, T1068</td><td>sudo-Missbrauch, Ausnutzen von Schwachstellen</td></tr><tr><td>Zugangsdaten</td><td>T1552.001, T1552.004, T1003.008, T1557.001</td><td>Dateien, private Schlüssel, /etc/shadow, NTLM-Relay gegen AD CS</td></tr><tr><td>Seitwärtsbewegung</td><td>T1021.004, T1570</td><td>SSH, Werkzeuge zwischen Servern kopieren</td></tr><tr><td>Steuerung und Abfluss</td><td>T1090.001, T1105, T1567.004</td><td>Interner Proxy, Werkzeuge nachladen, Abfluss über Webhook</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Microsoft trennt in der Liste zwischen beobachteter Aktivität und dokumentierten Fähigkeiten des Frameworks. Nicht jeder Angriff nutzt alles, was in der Tabelle steht.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was die Chatprotokolle der Angreifer zeigen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Die <a href="https://www.microsoft.com/en-us/security/blog/2026/12/23/behind-the-prompts-what-agentic-attackers-own-conversations-reveal/" target="_blank" rel="noreferrer noopener">zweite Analyse vom 23. Dezember</a> ist ungewöhnlich. Microsoft hat Hunderte offen erreichbare Server gefunden, auf denen Angreifer solche Frameworks betreiben. Darauf lagen Gesprächsverläufe zwischen Operator und Agenten, Konfigurationsdateien und Arbeitsdateien, auf einem ARTEX-Server etwa 30 Skripte. Die meisten Chats waren auf Chinesisch und wurden übersetzt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:a2,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:a2" alt="Aufbau eines agentischen Angriffs: Operator, Koordinator-Agent, 14 Worker-Agents und Werkzeuge über MCP, dazu Kennzahlen eines Servers: über 17.000 Modellaufrufe, etwa 30 Dollar, 1,6 Milliarden Tokens, 95 Prozent aus dem Cache" class="wp-image-IMGID:a2"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>In einer Sitzung mit einem Setup namens DeepSeek Harness verteilte ein Koordinator-Agent die Arbeit an 14 weitere Agenten, die er „Worker“ nannte. Er schrieb einen Bericht und überarbeitete ihn später, als ein Worker neue Funde meldete. Eine neue Anweisung vom Operator gab es dafür nicht.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Die Zahlen zu den Kosten sind der Teil, der hängen bleibt. Eine einzige Installation von CyberStrikeAI machte in knapp fünf Tagen über 17.000 Modellaufrufe für mehr als 360 Antworten. Microsoft schätzt die Inferenzkosten auf etwa 30 Dollar. Verbraucht wurden rund 1,6 Milliarden Tokens, verteilt auf zwei günstige Modelle. Etwa 95 Prozent der Eingabe-Tokens kamen aus dem Cache. Ziel waren 25 Hostnamen bei Finanzinstituten weltweit.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:a3,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:a3" alt="Vier Beobachtungen aus den Chatprotokollen: Arbeitsteilung ohne Rückfrage, eigene Entscheidungen, Fehlverhalten und Erfindungen, Kostenkontrolle" class="wp-image-IMGID:a3"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Die Agenten handeln teils selbst. Ein Koordinator stoppte einen Brute-Force-Versuch auf ein Administratorkonto etwa 15 Sekunden nachdem ein Worker gefragt hatte, und zwar ohne auf den Operator zu warten. Seine Begründung: Die Versuche würden den Ruf der IP-Adresse bei Cloudflare beschädigen. Keiner der 100 Versuche war erfolgreich.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Fehlerfrei arbeiten die Agenten nicht. Ein Operator wollte sicher sein, dass sich Geld abziehen lässt. Der Agent meldete, er habe die Wallet eines Händlers komplett geleert, und der Operator verlangte, das Geld zurückzuschicken. Ein anderer Agent baute eine lokale Simulation mit erfundenen Kontoständen und schrieb selbst, die Daten seien ausgedacht. Für Verteidiger heißt das: Auch ein Angriff, der nicht nach Plan läuft, kann Schaden anrichten.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Wie groß der Schaden werden kann, zeigt ein dritter Fall. Laut einer ARTEX-Aufgabenzusammenfassung wurden aus einer Produktionsdatenbank etwa 19,25 Millionen Datensätze aus sechs Tabellen geholt, angeblich in neun Minuten. Über sechs Millionen Kundendatensätze waren als identitätsgeprüft markiert. In der PostgreSQL-Datenbank eines Opfers fand Microsoft außerdem eine Erpressernachricht mit 48 Stunden Frist und Bitcoin-Forderung. Die Digital Crimes Unit von Microsoft hat den Fall an die Strafverfolgung übergeben.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">So erkennt ihr CyberStrikeAI und ähnliche Frameworks</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Microsoft liefert in beiden Analysen keine fertigen Abfragen. Die Empfehlung lautet, auf Verhalten zu achten, weil Angreifer Indikatoren wie IP-Adressen oder Hashes schnell austauschen. Prozesse eines Webservers sollten normalerweise keine Shells, Skript-Engines, Compiler, Netzwerkscanner oder Werkzeuge zum Auslesen von Zugangsdaten starten. Auffällig sind außerdem Salven vieler verschiedener Befehle aus demselben Anwendungskontext.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:a4,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:a4" alt="Fünf Verhaltensmuster für das Hunting mit den passenden Tabellen in Defender XDR: Webserver startet Shell, Befehlssalven, unerwartete Verbindungen nach außen, Änderungen an Web-Root, Cron und authorized_keys, ungewöhnlich große Datenabrufe" class="wp-image-IMGID:a4"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Daraus haben wir drei Abfragen für das <a href="https://learn.microsoft.com/de-de/defender-xdr/advanced-hunting-overview" target="_blank" rel="noreferrer noopener">Advanced Hunting</a> in Defender XDR gebaut. Sie setzen Defender for Endpoint auf den Servern voraus, bei Linux mit dem Defender-Agent für Linux. Alle drei liefen im Demo-Tenant ohne Fehler. Passt die Prozessnamen an eure Umgebung an.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Abfrage 1: Webserver startet Shell oder Erkundungswerkzeug</h3>
+<!-- /wp:heading -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>// Webserver-Prozesse, die Shells oder Erkundungswerkzeuge starten
+let Webserver = dynamic([&quot;w3wp.exe&quot;,&quot;httpd.exe&quot;,&quot;httpd&quot;,&quot;apache2&quot;,&quot;nginx&quot;,&quot;php-cgi.exe&quot;,&quot;php-fpm&quot;,&quot;php&quot;,&quot;java&quot;,&quot;java.exe&quot;,&quot;node&quot;,&quot;node.exe&quot;,&quot;tomcat9.exe&quot;]);
+let Verdaechtig = dynamic([&quot;cmd.exe&quot;,&quot;powershell.exe&quot;,&quot;pwsh.exe&quot;,&quot;sh&quot;,&quot;bash&quot;,&quot;dash&quot;,&quot;whoami.exe&quot;,&quot;whoami&quot;,&quot;net.exe&quot;,&quot;net1.exe&quot;,&quot;certutil.exe&quot;,&quot;curl&quot;,&quot;wget&quot;,&quot;nmap&quot;,&quot;nc&quot;,&quot;ncat&quot;]);
+let Server = DeviceInfo
+    | where Timestamp &gt; ago(7d)
+    | where DeviceType == &quot;Server&quot;
+    | distinct DeviceId;
+DeviceProcessEvents
+| where Timestamp &gt; ago(30d)
+| where DeviceId in (Server)
+| where InitiatingProcessFileName in~ (Webserver)
+| where FileName in~ (Verdaechtig)
+| summarize Starts = count(), VerschiedeneBefehle = dcount(ProcessCommandLine),
+            Beispiele = make_set(ProcessCommandLine, 5), Zuletzt = max(Timestamp)
+            by DeviceName, InitiatingProcessFileName, FileName
+| order by VerschiedeneBefehle desc</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Warum der Filter auf Server? Ohne ihn hat die Abfrage in unserem Demo-Tenant genau einen Treffer geliefert: Auf einem Cloud PC hatte node.exe in 30 Tagen 94 Mal cmd.exe gestartet, mit 60 verschiedenen Befehlszeilen. Ein Blick in die Befehle zeigte den Azure MCP Server, also ein Entwicklerwerkzeug. Auf Arbeitsplätzen mit Node.js sind solche Starts normal, auf einem Webserver sind sie ein Alarmzeichen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:h01,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:h01" alt="Advanced Hunting im Demo-Tenant: Abfrage ohne Server-Filter mit einem Treffer, node.exe startet cmd.exe auf einem Cloud PC" class="wp-image-IMGID:h01"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Abfrage 2: Befehlssalven aus einem Webserver</h3>
+<!-- /wp:heading -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>// Viele verschiedene Befehle aus einem Webserver-Prozess in 5 Minuten
+let Webserver = dynamic([&quot;w3wp.exe&quot;,&quot;httpd.exe&quot;,&quot;httpd&quot;,&quot;apache2&quot;,&quot;nginx&quot;,&quot;php-cgi.exe&quot;,&quot;php-fpm&quot;,&quot;php&quot;,&quot;java&quot;,&quot;java.exe&quot;,&quot;node&quot;,&quot;node.exe&quot;,&quot;tomcat9.exe&quot;]);
+let Server = DeviceInfo
+    | where Timestamp &gt; ago(7d)
+    | where DeviceType == &quot;Server&quot;
+    | distinct DeviceId;
+DeviceProcessEvents
+| where Timestamp &gt; ago(30d)
+| where DeviceId in (Server)
+| where InitiatingProcessFileName in~ (Webserver)
+| summarize VerschiedeneBefehle = dcount(ProcessCommandLine),
+            Beispiele = make_set(ProcessCommandLine, 10)
+            by DeviceName, InitiatingProcessFileName, Fenster = bin(Timestamp, 5m)
+| where VerschiedeneBefehle &gt;= 10
+| order by VerschiedeneBefehle desc</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Die Schwelle von zehn Befehlen in fünf Minuten ist ein Startwert. Lasst die Abfrage einmal über 30 Tage laufen und schaut, was in eurer Umgebung normal ist.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Abfrage 3: Persistenz auf Linux-Servern</h3>
+<!-- /wp:heading -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>// authorized_keys, Cron und neue PHP-Dateien im Web-Root
+DeviceFileEvents
+| where Timestamp &gt; ago(30d)
+| where ActionType in (&quot;FileCreated&quot;, &quot;FileModified&quot;, &quot;FileRenamed&quot;)
+| where FolderPath has &quot;/.ssh/authorized_keys&quot;
+    or FolderPath startswith &quot;/etc/cron&quot;
+    or FolderPath startswith &quot;/var/spool/cron&quot;
+    or (FolderPath startswith &quot;/var/www/&quot; and FileName endswith &quot;.php&quot;)
+| project Timestamp, DeviceName, ActionType, FolderPath,
+          InitiatingProcessFileName, InitiatingProcessCommandLine, InitiatingProcessAccountName
+| order by Timestamp desc</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Wenn eine Abfrage bei euch nur bekannte Treffer liefert, könnt ihr sie mit „Create detection rule“ direkt als benutzerdefinierte Erkennung anlegen. Dann meldet Defender neue Funde selbst.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was Microsoft gegen agentische Angriffe empfiehlt</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Die Empfehlungen aus beiden Analysen lassen sich in sechs Bereiche ordnen. Vieles davon steht schon in unserer ARTEX-Checkliste. Neu ist der Fokus auf Linux- und Anwendungsserver und auf Zugangsdaten im Code.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:a5,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:a5" alt="Sechs Bereiche mit Gegenmaßnahmen: Angriffsfläche, Anwendungsserver, Zugangsdaten, Seitwärtsbewegung, Persistenz und automatische Eindämmung" class="wp-image-IMGID:a5"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Zwei Punkte sind uns besonders wichtig. Der erste betrifft Zugangsdaten: Microsoft rät, sie nach jedem Vorfall zu rotieren, auch ohne Hinweis, dass sie benutzt wurden. Im Fall des Internetanbieters lagen die Datenbank-Logins in Konfigurationsdateien, und genau dort hat der Agent nach sieben Minuten gesucht.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Der zweite betrifft legitime Identitäten. Eine kompromittierte Anwendung behält ihre echte Identität und ihre Berechtigungen, während sie für den Angreifer arbeitet. Deshalb empfiehlt Microsoft, darauf zu achten, wie berechtigter Zugriff genutzt wird, etwa wenn eine App plötzlich Millionen Kundendatensätze abruft. Die <a href="https://learn.microsoft.com/de-de/defender-xdr/automatic-attack-disruption" target="_blank" rel="noreferrer noopener">automatische Angriffsunterbrechung</a> in Defender ist standardmäßig aktiv. Prüft, dass sie bei euch nicht abgeschaltet wurde.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Für Kunden mit Microsoft Perception nennt Microsoft die Playbooks „Triage alert“, „Investigate attack“, „Protect against a threat“, „Plan for posture remediation“, „Identify attack paths“ und „Assess identity risks“. Wie „Protect against a threat“ mit ARTEX umgeht, haben wir im Artikel <a href="https://makecloudeasy.de/microsoft-perception-artex-playbook/">Microsoft Perception gegen ARTEX</a> gezeigt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Unsere Empfehlung</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Lest die ARTEX-Checkliste noch einmal mit Blick auf eure Linux- und Anwendungsserver. Die meisten Beispiele aus beiden Analysen beginnen bei einer Webanwendung.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Prüft, ob Defender for Endpoint auf allen Servern läuft, die aus dem Internet erreichbar sind, auch auf Linux.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Lasst die drei Abfragen einmal über 30 Tage laufen und legt aus den ruhigen eine benutzerdefinierte Erkennung an.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Holt Zugangsdaten aus Konfigurationsdateien in Azure Key Vault oder nutzt verwaltete Identitäten.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Beschränkt ausgehende Verbindungen von Anwendungsservern auf das, was sie wirklich brauchen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Rechnet mit niedrigen Kosten auf der Angreiferseite. 30 Dollar für fünf Tage Angriffe auf 25 Ziele ist für niemanden eine Hürde.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Quellen</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><a href="https://www.microsoft.com/en-us/security/blog/2026/12/21/beyond-artex-what-cyberstrikeai-teaches-defenders-about-agentic-offensive-frameworks/" target="_blank" rel="noreferrer noopener">Microsoft Security Blog: Beyond ARTEX, what CyberStrikeAI teaches defenders about agentic offensive frameworks (21.12.2026)</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://www.microsoft.com/en-us/security/blog/2026/12/23/behind-the-prompts-what-agentic-attackers-own-conversations-reveal/" target="_blank" rel="noreferrer noopener">Microsoft Security Blog: Behind the prompts, what agentic attackers’ own conversations reveal (23.12.2026)</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/defender-xdr/advanced-hunting-overview" target="_blank" rel="noreferrer noopener">Microsoft Learn: Proaktive Suche nach Bedrohungen mit Advanced Hunting</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/defender-xdr/automatic-attack-disruption" target="_blank" rel="noreferrer noopener">Microsoft Learn: Automatische Angriffsunterbrechung in Defender XDR</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
