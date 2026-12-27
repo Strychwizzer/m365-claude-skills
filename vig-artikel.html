@@ -1,0 +1,157 @@
+<!-- wp:paragraph -->
+<p>Wer Microsoft 365 absichert, springt zwischen Defender, Entra, Intune, Purview und dem Admin Center hin und her. Jedes Portal zeigt seinen Teil, keines das Ganze. Genau da setzt Vigil365 an. Das Open-Source-Projekt von <a href="https://www.linkedin.com/in/sameerkhan27/" target="_blank" rel="noreferrer noopener">Samir Khan</a>, Senior Microsoft 365 & Azure Cloud Engineer, sammelt Warnungen und Kennzahlen aus diesen Diensten und zeigt sie in einem Dashboard auf eurem eigenen Server.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Kurz vor Weihnachten hat Samir die <a href="https://github.com/sameerk27/vigil365/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer noopener">Version 1.3.0</a> veröffentlicht, mit neuem Design und einer langen Liste an Korrekturen. Wir stellen euch Vigil365 vor, zeigen, welche Rechte die App im Tenant bekommt, und sagen, worauf ihr vor dem Einsatz achten solltet.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was Vigil365 ist</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Vigil365 ist ein selbst gehostetes Dashboard für die Sicherheit von Microsoft 365, unter der MIT-Lizenz auf <a href="https://github.com/sameerk27/vigil365" target="_blank" rel="noreferrer noopener">GitHub</a> veröffentlicht. Es holt standardmäßig alle 15 Minuten Daten über Microsoft Graph und braucht keinen fremden SaaS-Dienst. Die Daten bleiben in eurer eigenen Datenbank.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Samir beschreibt das Werkzeug selbst als reinen Sammler von Signalen, die es in den Admin Centern ohnehin gibt. Es ersetzt weder Defender XDR noch Entra ID Protection oder Purview, trifft keine Sicherheitsentscheidungen und ändert keine Konfiguration. Empfehlungen verlinken direkt in das passende Microsoft-Portal, umsetzen müsst ihr sie dort selbst. Für Admins in kleinen und mittleren Umgebungen, die kein SIEM betreiben, ist genau das der Reiz.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:v1,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:v1" alt="Aufbau von Vigil365: Microsoft Graph als Quelle, Hintergrunddienst alle 15 Minuten, eigene Datenbank, Web-Dashboard, dazu Benachrichtigungen, Berichte und Audit-Trail" class="wp-image-IMGID:v1"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was das Dashboard zeigt</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Die Übersicht beginnt mit dem Secure Score und vier Kennzahlen: offene Warnungen, kritische Warnungen, MFA-Abdeckung und Gerätekonformität. Darunter folgen Warnungen nach Schweregrad, der Dienststatus von Microsoft 365 und die letzten Warnungen mit hoher Priorität.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Dazu kommen eigene Seiten für Identität, Geräte, E-Mail, Compliance, Conditional Access, Lizenzen, Copilot und Power Platform. Die Warteschlange für Warnungen führt Alerts und Incidents aus Defender XDR, eigene Vigil365-Warnungen und Hinweise von Microsoft zum Dienststatus in einer Liste zusammen, jeweils mit Status und zuständiger Person.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Bereich</th><th>Was Vigil365 auswertet</th></tr></thead><tbody><tr><td>Identität</td><td>riskante Benutzer und Anmeldungen, MFA-Abdeckung, PIM-Zuweisungen, Anmeldungen aus dem Ausland</td></tr><tr><td>Geräte</td><td>Intune-Konformität, nicht konforme und veraltete Geräte, Alerts von Defender for Endpoint</td></tr><tr><td>E-Mail</td><td>Alerts aus Defender for Office 365 nach Kategorie, Malware, Quarantäne</td></tr><tr><td>Conditional Access</td><td>Richtlinien nach Status, Details je Richtlinie, Lücken in der Abdeckung</td></tr><tr><td>Lizenzen</td><td>genutzte und ungenutzte Lizenzen, inaktive Benutzer, Abgleich mit den gebuchten Lizenzen</td></tr><tr><td>Tenant-Aktivität</td><td>Audit-Ereignisse aus dem Verzeichnis mit Suche und CSV-Export</td></tr><tr><td>Anmeldeorte</td><td>Erfolge und Fehlschläge nach Land, seit 1.3.0 mit Weltkarte</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Über eine Regel-Engine legt ihr eigene Warnungen an, etwa wenn die MFA-Abdeckung sinkt, die Zahl riskanter Benutzer sprunghaft steigt oder jemand eine Adminrolle bekommt. Treffer gehen per Teams, E-Mail oder Webhook raus. Wer möchte, bekommt täglich, wöchentlich oder monatlich eine Zusammenfassung mit CSV-Anhang.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was in Version 1.3.0 neu ist</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Laut <a href="https://github.com/sameerk27/vigil365/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer noopener">Changelog</a> ist 1.3.0 am 23. Dezember 2026 erschienen. Alle Seiten folgen jetzt einem einheitlichen Design. Die Seite „Trends“ zeigt neu, wie lange die Bearbeitung von Warnungen dauert, wöchentlich und nach Schweregrad. Die Anmeldeorte bekommen eine Weltkarte, die ohne externen Kartendienst auskommt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Spannender für den Betrieb sind die Korrekturen. Offene Warnungen gehen nicht mehr verloren: Vorher lud die App die neuesten 200 Warnungen inklusive der erledigten, ältere offene fielen heraus. Ein einzelner fehlerhafter Datensatz stoppt nicht mehr den ganzen Sammellauf. Eine Zusammenfassung, deren Versand scheitert, wird erneut versucht. Defender-Alerts tauchen nur noch einmal auf, und wieder geöffnete Warnungen verfälschen die Bearbeitungszeit nicht mehr.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Technisch läuft Vigil365 jetzt auf .NET 10, weil Microsoft die Sicherheitsupdates für .NET 8 am 10. November 2026 eingestellt hat. Das Docker-Image läuft nicht mehr als root, und der Endpunkt /health verrät anonymen Aufrufern nur noch Status und Zeitstempel.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Welche Rechte Vigil365 im Tenant bekommt</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Für die Sammlung registriert Vigil365 eine App in Entra ID mit Anwendungsberechtigungen. Ein Global Administrator muss sie bestätigen. Laut der Datei graph-permissions.json im Repository sind 15 Berechtigungen Pflicht und alle lesend. Fünf weitere sind optional und schalten einzelne Seiten frei.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:v2,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:v2" alt="Graph-Berechtigungen von Vigil365: 15 lesende Pflichtberechtigungen und 5 optionale, darunter AttackSimulation.ReadWrite.All" class="wp-image-IMGID:v2"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Eine Berechtigung fällt aus der Reihe: AttackSimulation.ReadWrite.All für die Ergebnisse von Angriffssimulationen. Für diesen Bereich gibt es in Microsoft Graph keine reine Lesevariante. Laut README nutzt Vigil365 sie nur zum Lesen und startet nie Simulationen. Wenn ihr die Seite nicht braucht, lasst die optionale Berechtigung einfach weg.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Lesend heißt trotzdem: Die App sieht Benutzer, Gruppen, Rollen, Anmeldungen, Audit-Logs, Geräte und Sicherheitswarnungen eures gesamten Tenants. Behandelt den Server deshalb wie ein Admin-System.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Vigil365 installieren</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Der empfohlene Weg ist der Windows-Installer. Vigil365-Setup.exe enthält App, Oberfläche und .NET-Laufzeit in einer Datei und muss als Administrator laufen. Der Assistent installiert bei Bedarf die Azure CLI, registriert die App in Entra, legt das Client Secret an, installiert SQL Server Express und richtet Vigil365 als Windows-Dienst ein.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:v3,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:v3" alt="Drei Installationswege: Windows-Installer, Docker mit PostgreSQL und MSP-Edition als Vorschau" class="wp-image-IMGID:v3"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Die erste Frage des Assistenten entscheidet über alles Weitere. „Nur dieser Computer“ bindet die App an localhost, ohne Zertifikat und ohne Firewall-Änderung, gedacht zum Ausprobieren. „Andere im Netzwerk“ verlangt einen Hostnamen und ein Zertifikat, weil Entra für alles außer localhost nur HTTPS als Redirect-URI zulässt. Samir rät ausdrücklich davon ab, das selbst erzeugte Zertifikat dauerhaft zu nutzen. Wer Browserwarnungen wegklicken lässt, trainiert genau das falsche Verhalten.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Für Dienstleister gibt es eine MSP-Edition, die viele Kunden-Tenants aus einer Installation überwacht. Jeder Kunde erteilt seine Zustimmung selbst, und eine Anmeldung bei Vigil365 bleibt auf den eigenen Tenant beschränkt. Diese Edition ist in 1.3.0 als Vorschau markiert. Laut README wurde sie noch nicht an einem echten Kunden-Tenant komplett durchgespielt, testet sie also erst mit einem Testkunden.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worauf ihr vor dem Einsatz achten solltet</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Samir nimmt das Thema Sicherheit im README ernst und liefert eine Checkliste für den Host gleich mit. Sie ist kurz, aber vollständig genug, um sie so zu übernehmen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:v4,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:v4" alt="Checkliste vor dem Produktivbetrieb: Host absichern und Zugangsdaten schützen" class="wp-image-IMGID:v4"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Am wichtigsten ist der Punkt mit dem Zertifikat. Ein Client Secret in einer Konfigurationsdatei ist ein Klartext-Geheimnis mit Lesezugriff auf den ganzen Tenant. Vigil365 unterstützt ein Zertifikat aus dem Windows-Zertifikatsspeicher, und das solltet ihr nutzen. Samir empfiehlt außerdem, den Code vor dem Einsatz in sensiblen Umgebungen selbst zu prüfen und die Ergebnisse im jeweiligen Microsoft-Portal zu bestätigen, bevor ihr handelt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Ein Dashboard ersetzt keine Grundabsicherung. Wenn ihr noch dabei seid, Defender und Conditional Access überhaupt sauber aufzusetzen, fangt mit unserer Serie <a href="https://makecloudeasy.de/business-premium-teil-1-schichtenmodell-fahrplan/">Business Premium richtig absichern</a> oder mit <a href="https://makecloudeasy.de/defender-for-endpoint-teil-2-portal-vorbereiten/">Defender for Endpoint in der Praxis</a> an. Vigil365 hilft danach, den Überblick zu behalten.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Unsere Einschätzung</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Für kleine und mittlere Umgebungen ohne SIEM ist Vigil365 ein guter Weg, die Signale aus mehreren Portalen an einer Stelle zu sehen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Probiert es zuerst im Modus „Nur dieser Computer“ und mit einem Test-Tenant aus.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Verzichtet auf AttackSimulation.ReadWrite.All, wenn ihr die Seite zu Angriffssimulationen nicht braucht.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Nutzt im Betrieb ein Zertifikat statt eines Client Secrets und einen eigenen, gehärteten Server.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Bestätigt Funde im Microsoft-Portal, bevor ihr handelt. Vigil365 zeigt an, entscheiden müsst ihr.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Danke an Samir Khan für das Projekt. Wenn ihr Fehler findet oder Ideen habt, freut er sich über Issues und Pull Requests im <a href="https://github.com/sameerk27/vigil365" target="_blank" rel="noreferrer noopener">Repository</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Quellen</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><a href="https://github.com/sameerk27/vigil365" target="_blank" rel="noreferrer noopener">GitHub: sameerk27/vigil365, README und graph-permissions.json</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://github.com/sameerk27/vigil365/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer noopener">GitHub: Changelog von Vigil365, Version 1.3.0</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://github.com/sameerk27/vigil365/releases" target="_blank" rel="noreferrer noopener">GitHub: Releases von Vigil365</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://www.linkedin.com/in/sameerkhan27/" target="_blank" rel="noreferrer noopener">LinkedIn: Samir Khan</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
