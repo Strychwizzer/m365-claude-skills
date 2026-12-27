@@ -1,0 +1,147 @@
+<!-- wp:paragraph -->
+<p>Nach einer Copilot-Schulung sinkt die Zahl der Prompts. Ist das ein schlechtes Zeichen? Nicht unbedingt, sagt Loryan Strant, Microsoft MVP. In einem <a href="https://www.loryanstrant.com/2026/12/18/microsoft-copilot-insights-why-a-drop-in-copilot-usage-might-be-a-good-thing/" target="_blank" rel="noreferrer noopener">Blogbeitrag vom 18. Dezember</a> argumentiert er, dass weniger Nutzung auch bedeuten kann, dass die Leute dieselbe Arbeit mit weniger Anläufen schaffen. Wer nur auf Nutzungszahlen schaut, zieht dann den falschen Schluss.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Gleichzeitig hat Loryan „Microsoft Copilot Insights“ veröffentlicht, ein selbst gehostetes Reporting-Werkzeug für Microsoft Copilot und Copilot Cowork. Wir erklären seine These, zeigen, was das Tool misst, und gehen ausführlich auf den Teil ein, der in deutschen Unternehmen über den Einsatz entscheidet: Datenschutz und Betriebsrat.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Copilot-Nutzung richtig messen: warum weniger Prompts gut sein können</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Die Idee ist einfach. Wer vor einer Schulung vier Anläufe braucht, um aus einem Meeting eine brauchbare Aufgabenliste zu bekommen, schafft es danach vielleicht mit einem klaren Auftrag. Im Nutzungsbericht steht dann ein Prompt, vorher waren es vier. Die Kurve geht nach unten, obwohl die Arbeit besser läuft.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:i1,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:i1" alt="Schematisches Beispiel: vier Prompts vor der Schulung, ein klarer Prompt danach, mit gleichem oder besserem Ergebnis" class="wp-image-IMGID:i1"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Loryans Schluss: Nutzungszahlen allein zeigen nicht, ob eine Schulung gewirkt hat. Das gilt auch für die Berichte von Microsoft. Der <a href="https://learn.microsoft.com/de-de/microsoft-365/admin/activity-reports/microsoft-365-copilot-usage" target="_blank" rel="noreferrer noopener">Copilot-Nutzungsbericht</a> im Microsoft 365 Admin Center beantwortet laut Microsoft vor allem die Frage, ob Leute mit Lizenz Copilot überhaupt nutzen. Für Qualität und Ergebnis braucht ihr andere Daten, etwa die Copilot-Analysen in Viva Insights oder die Audit-Logs in Purview, die Microsoft in seiner <a href="https://learn.microsoft.com/de-de/copilot/manage/copilot-admin-reports" target="_blank" rel="noreferrer noopener">Übersicht der Reporting-Optionen</a> nennt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Copilot Insights setzt deshalb auf einen Bereich namens „Outcomes & Targets“. Dort erfassen Benutzer selbst, was sich verändert hat, etwa gesparte Zeit oder weniger Überarbeitungen. Das ist aufwendiger als Prompts zu zählen, sagt aber mehr.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was Microsoft Copilot Insights ist</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Microsoft Copilot Insights ist ein Community-Projekt unter MIT-Lizenz, kein Microsoft-Produkt und nicht durch einen Microsoft-Supportvertrag abgedeckt. Es ersetzt laut <a href="https://github.com/loryanstrant/MicrosoftCopilot-Insights" target="_blank" rel="noreferrer noopener">README auf GitHub</a> Loryans frühere Werkzeuge, darunter den Copilot Usage Reporter, den Prompt Analyser und den Cowork Reporter. Der aktuelle Stand ist eine Vorschau mit der Versionsnummer 0.1.4. Unterstützt wird vorerst der Betrieb mit Docker auf Linux. Die Installer für Windows und Azure gelten noch als ungeprüft.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Auf der <a href="https://www.mscopilotinsights.com/" target="_blank" rel="noreferrer noopener">Projektseite</a> könnt ihr das Tool mit Demodaten ausprobieren, bevor ihr einen Tenant anbindet.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:i2,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:i2" alt="Vier Fragen, die Copilot Insights beantwortet: Nutzen sie es, nutzen sie es gut, lohnt es sich, was ist der nächste Schritt" class="wp-image-IMGID:i2"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Das Tool beantwortet vier Fragen. Nutzen die Leute Copilot, aufgeschlüsselt nach App, Abteilung, Team und Person, und welche Lizenzen nutzt niemand? Nutzen sie es gut? Lohnt sich die Investition, gemessen an gekauften und genutzten Lizenzen, Copilot Credits und Azure-Kosten? Und was ist der nächste Schritt, etwa wiederholte Handarbeit, die sich automatisieren lässt, oder ein Kollege, der einem zögerlichen Nutzer helfen kann?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Für Cowork gibt es eigene Seiten zu Kosten, Zeitplänen und Verschwendung. Dort tauchen doppelte oder sich überschneidende Zeitpläne auf, hängende Freigaben und Läufe über Nacht. Die Credits pro Aufgabe sind laut Loryan Schätzungen, gleicht sie also mit der Abrechnung ab. Wie ihr Copilot Credits im Admin Center begrenzt, haben wir in <a href="https://makecloudeasy.de/copilot-credits-cost-management-admin-center/">Copilot Credits begrenzen</a> gezeigt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Sieben Hebel für bessere Prompts</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Den Kern der Qualitätsbewertung beschreibt das Repository in einer eigenen Datei. Jeder Prompt und jeder Cowork-Auftrag wird nach sieben Hebeln bewertet. Die ersten vier stammen aus Microsofts Prompt-Leitfaden: Ziel, Kontext, Quellen und Erwartungen. Für Cowork kommen drei Hebel für delegierte Aufgaben dazu, die sich laut Projekt an den Empfehlungen von OpenAI und Anthropic orientieren.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:i3,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:i3" alt="Sieben Hebel für Prompts und Cowork-Aufträge: Ziel, Kontext, Quellen, Erwartungen, dazu Ergebnis, Leitplanken und Fertig-Kriterium für Cowork" class="wp-image-IMGID:i3"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Jeder Hebel bekommt null bis drei Punkte, das Ziel zählt doppelt. Chat-Prompts werden für die drei Cowork-Hebel nie abgewertet. Das Tool nennt den schwächsten Hebel und zeigt ein Beispiel, wie der Prompt besser aussehen könnte. Wichtig ist der Hinweis im Projekt: Die Bewertung beschreibt die Anweisung, nicht die Qualität der Antwort, nicht ob die Aufgabe erledigt wurde und nicht die gesparte Zeit. Wer an seinen eigenen Prompts arbeiten will, findet bei uns auch ein <a href="https://makecloudeasy.de/ki-texte-menschlicher-machen/">Regelwerk für Copilot</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Eine Seite namens „Frustrated prompts“ erkennt deutlichen Frust gegenüber Copilot und wiederholte oder korrigierende Anfragen. Auch das ist eine Einschätzung durch ein Modell, ausdrücklich keine Bewertung von Mitarbeitenden und kein Beweis, dass Copilot versagt hat.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Welche Daten das Tool liest und wohin sie gehen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Für die Sammlung legt ein PowerShell-Skript eine App-Registrierung mit acht Graph-Anwendungsberechtigungen an, alle lesend. Dazu gehören AiEnterpriseInteraction.Read.All für die Interaktionen, AuditLogsQuery.Read.All für die Purview-Audit-Daten und vier Rechte aus CopilotCostManagement für Credits, Berichte, Richtlinien und Zuweisungen. Voraussetzung ist, dass das Purview-Audit (Standard) eingeschaltet ist. Es hält Copilot-Interaktionen 180 Tage vor, weiter zurück reicht auch das Tool nicht.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:i4,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:i4" alt="Datenfluss: Quellen in Graph und Purview, Speicherung in PostgreSQL, Analyse durch das eigene KI-Modell" class="wp-image-IMGID:i4"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Gespeichert werden nur die Prompts der Benutzer, nie die Antworten von Copilot. Dazu kommen Bewertungen, Metadaten zu Tools und Dateien sowie Verzeichnisdaten wie Name, Abteilung, Vorgesetzte und Land. Für die Analyse schickt das Tool die Prompts an ein KI-Modell, das ihr selbst bereitstellt, in Azure OpenAI oder AI Foundry. Das README sagt dazu klar: Selbst hosten verhindert nicht, dass Prompts an dieses Modell gehen. Die Kennzahlen selbst rechnet das Tool in SQL aus, nicht im Modell.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Datenschutz und Betriebsrat</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Ein Werkzeug, das die Prompts von Mitarbeitenden speichert, bewertet und nach Personen aufschlüsselt, ist in Deutschland ein Thema für den Betriebsrat. Das README sieht das genauso und verlangt vor dem Livebetrieb eine Freigabe durch Datenschutz oder Betriebsrat.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:i5,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:i5" alt="Fünf Rollen mit unterschiedlichem Zugriff, Checkliste vor dem Livebetrieb und der Ausschluss der Leistungsbewertung" class="wp-image-IMGID:i5"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Fünf Rollen trennen den Zugriff. Eine Person sieht nur ihre eigene Coaching-Seite. Executives sehen zusammengefasste Zahlen ohne Namen. Die Rolle Organisation sieht alle mit Namen, aber keinen Prompt-Text. Erst ein Prompt Reader sieht den Text der Prompts. Der Administrator betreibt die App und sieht gar keine Berichtsdaten.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Leistungsbewertung schließt das Projekt ausdrücklich aus. Coaching-Werte und Markierungen sind laut README nur für das eigene Lernen und die Einführung gedacht, ein markierter Prompt ist kein Disziplinarvorgang. Das ist eine Regel des Produkts, die ihr in eurer Betriebsvereinbarung festschreiben solltet. Zwölf Monate Aufbewahrung empfiehlt das Projekt, automatisch gelöscht wird aber nichts. Den Löschprozess müsst ihr selbst bauen und testen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Unsere Einschätzung</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Loryans These ist ein guter Anlass, die eigenen Kennzahlen zu prüfen. Wer Copilot nur an der Zahl der Prompts misst, belohnt umständliches Arbeiten. Mehr dazu, warum ROI bei Copilot inzwischen Chefsache ist, steht in <a href="https://makecloudeasy.de/copilot-home-code-autopilot-credits-roi/">unserem Artikel zu Credits und ROI</a>.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Probiert das Tool zuerst mit den Demodaten aus. Für einen echten Tenant ist der Stand „Vorschau“ ernst zu nehmen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Holt Betriebsrat und Datenschutz vor dem ersten Test mit echten Daten an den Tisch, nicht erst vor dem Livebetrieb.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Vergebt die Rolle Prompt Reader sparsam und dokumentiert, wer sie hat.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Wählt das Analysemodell bewusst nach Region und Vertragslage, denn dorthin gehen die Prompts.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Danke an Loryan Strant für das Projekt und den Denkanstoß. Den Code findet ihr auf <a href="https://github.com/loryanstrant/MicrosoftCopilot-Insights" target="_blank" rel="noreferrer noopener">GitHub</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Quellen</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><a href="https://www.loryanstrant.com/2026/12/18/microsoft-copilot-insights-why-a-drop-in-copilot-usage-might-be-a-good-thing/" target="_blank" rel="noreferrer noopener">Loryan Strant: Microsoft Copilot Insights, why a drop in Copilot usage might be a good thing (18.12.2026)</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://github.com/loryanstrant/MicrosoftCopilot-Insights" target="_blank" rel="noreferrer noopener">GitHub: loryanstrant/MicrosoftCopilot-Insights, README und docs/brief-quality.md</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://www.mscopilotinsights.com/" target="_blank" rel="noreferrer noopener">Microsoft Copilot Insights: Projektseite</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/copilot/manage/copilot-admin-reports" target="_blank" rel="noreferrer noopener">Microsoft Learn: Reporting-Optionen für Microsoft Copilot</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/microsoft-365/admin/activity-reports/microsoft-365-copilot-usage" target="_blank" rel="noreferrer noopener">Microsoft Learn: Microsoft Copilot usage report</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
