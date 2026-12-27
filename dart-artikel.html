@@ -1,0 +1,185 @@
+<!-- wp:paragraph -->
+<p>Die meisten Sicherheitsartikel handeln davon, einen Angriff zu verhindern. Dieser hier ist für den Tag, an dem es nicht geklappt hat. Microsofts Incident-Response-Team DART hat im Dezember eine Anleitung veröffentlicht, wie ihr einen aktiven, KI-gestützten Angriff in der Microsoft-Cloud eindämmt und den Tenant zurückholt. Anlass sind Frameworks wie ARTEX und CyberStrikeAI, die in Minuten von einem Server zum nächsten springen. Wie schnell das geht, haben wir im Artikel zu <a href="https://makecloudeasy.de/cyberstrikeai-agentische-angriffe/">CyberStrikeAI und den Chats der Angreifer-Agenten</a> beschrieben.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Wir fassen die <a href="https://learn.microsoft.com/de-de/security/saf/scenarios/minimize-damage/ai-enabled-attacks-contain-recover" target="_blank" rel="noreferrer noopener">Anleitung von Microsoft</a> hier auf Deutsch zusammen, mit Grafiken zu den Phasen, Wartezeiten und Richtlinien. Druckt sie aus oder legt sie in euer Notfallhandbuch, bevor ihr sie braucht. Die Vorbeugung steht in unserer <a href="https://makecloudeasy.de/artex-nemesiis-checkliste/">ARTEX-Checkliste</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Wann dieser Plan gilt</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Die Anleitung setzt einen bestätigten Angriff voraus, für den ihr schon Indikatoren habt: IP-Adressen, betroffene Konten, verdächtige Apps. Sie deckt Zugänge über Entra-ID-Konten, im Tenant registrierte Apps, Service Principals und Managed Identities ab, dazu Azure-Rollen und -Ressourcen sowie die Konfiguration von Microsoft 365, Intune und Defender for Endpoint. Nicht enthalten sind die Wiederherstellung des lokalen Active Directory, Endgeräte und Daten, die schon abgeflossen sind.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Microsoft warnt deutlich: Die Maßnahmen stören Systeme und Geschäftsprozesse und können Benutzer aus dem Tenant aussperren. Setzt sie nur bei einem echten Angriff ein, nach einer Risikoabwägung mit der Geschäftsleitung, und lasst erfahrene Admins die Schritte ausführen. Eine Garantie, dass ein hartnäckiger Angreifer danach draußen ist, gibt es nicht.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Vor dem ersten Schritt</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Vier Dinge klärt ihr, bevor ihr irgendetwas sperrt. Erstens: Wer gibt störende Maßnahmen frei, und wer entscheidet über Meldepflichten an Behörden? Zweitens: Exportiert Sign-in- und Audit-Logs und haltet die aktuelle Konfiguration der betroffenen Apps und Konten fest. Drittens: Prüft, dass eure <a href="https://learn.microsoft.com/de-de/entra/identity/role-based-access-control/security-emergency-access" target="_blank" rel="noreferrer noopener">Notfallzugriffskonten</a> funktionieren und von jeder Notfallrichtlinie ausgenommen sind. Viertens: Holt euren Incident-Response-Dienstleister dazu, falls ihr einen habt, und verlegt die Kommunikation weg von Systemen, die kompromittiert sein könnten.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:b1,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:b1" alt="Fünf Phasen des Notfallplans: Apps eindämmen, Identitätsebene isolieren, Kontrolle zurückholen, härten, wieder verbinden" class="wp-image-IMGID:b1"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Warum ihr nach dem Sperren warten müsst</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Bevor es an die Phasen geht, ein Punkt, der in der Praxis oft übersehen wird. Ein Access Token ist standardmäßig 60 bis 90 Minuten gültig. Wer eine App deaktiviert, verhindert neue Tokens, aber die bereits ausgestellten laufen weiter. Microsoft empfiehlt deshalb, eine kompromittierte App mindestens 90 Minuten gesperrt zu lassen, bei Managed Identities etwa 24 Stunden.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:b2,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:b2" alt="Wartezeiten: Token-Lebensdauer 60 bis 90 Minuten, App mindestens 90 Minuten sperren, Managed Identities etwa 24 Stunden, CAE bis 15 Minuten, App Governance bis 10 Stunden" class="wp-image-IMGID:b2"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p><a href="https://learn.microsoft.com/de-de/entra/identity/conditional-access/concept-continuous-access-evaluation" target="_blank" rel="noreferrer noopener">Continuous Access Evaluation</a> kann Tokens früher ablehnen, aber nur für Microsoft Graph und eigene Single-Tenant-Apps, und die Durchsetzung kann bis zu 15 Minuten dauern. Microsoft rät, sich nicht darauf zu verlassen und mit der vollen Lebensdauer zu planen. Das Widerrufen von Benutzersitzungen macht Refresh Tokens und Cookies ungültig. Bereits ausgestellte Access Tokens verlieren ihre Gültigkeit nur in Diensten mit CAE, also Exchange Online, SharePoint Online und Teams. Externe Benutzer und Gäste trifft der Widerruf nicht.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Wenn ihr App Governance in Defender for Cloud Apps noch nicht nutzt, schaltet sie gleich zu Beginn ein. Die Aktivierung kann bis zu zehn Stunden dauern.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Phase 1: Kompromittierte Apps eindämmen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Zuerst schätzt ihr den möglichen Schaden ab. Welche API-Berechtigungen hat die App, vor allem Anwendungsberechtigungen? Welche Azure-Rollen hat sie, etwa Owner am Tenant Root oder Key Vault Administrator? Danach blockiert ihr riskante Workload-Identitäten mit Conditional Access.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Dafür braucht ihr <a href="https://learn.microsoft.com/de-de/entra/identity/conditional-access/workload-identity" target="_blank" rel="noreferrer noopener">Microsoft Entra Workload ID Premium</a>. Microsoft verweist auf die kostenlose Testversion, falls ihr keine Lizenz habt. Legt einen benannten Standort für die bösartigen IP-Adressen an und erweitert ihn laufend. Darauf bauen zwei Richtlinien auf, beide für alle eigenen Service Principals und alle Ressourcen: Die erste blockiert den Zugriff aus dem bösartigen Standort, die zweite blockiert bei hohem Service-Principal-Risiko.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:e01,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:e01" alt="Entra Admin Center: neue Conditional-Access-Richtlinie für Workload-Identitäten mit allen eigenen Service Principals und der Bedingung Service-Principal-Risiko Hoch" class="wp-image-IMGID:e01"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Zwei Einschränkungen nennt Microsoft dazu. Die Richtlinien gelten nur für Single-Tenant-Service-Principals in eurem Tenant. Und Service Principals müsst ihr direkt zuweisen, eine Zuweisung über Gruppen setzt Conditional Access bei ihnen nicht durch.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Für jede kompromittierte App geht ihr dann diese Schritte in genau dieser Reihenfolge durch:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:b3,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:b3" alt="Acht Schritte für eine kompromittierte App: Beweise sichern, Anmeldung sperren, App-Registrierung deaktivieren, Geheimnisse tauschen, Gelesenes rotieren, Berechtigungen kürzen, warten, wieder aktivieren und beobachten" class="wp-image-IMGID:b3"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Der Schalter für Schritt 2 sitzt in den Eigenschaften der Unternehmensanwendung und heißt „Enabled for users to sign-in?“. Steht er auf „No“, stellt Entra keine neuen Tokens für die App mehr aus. Bereits ausgestellte laufen weiter, deshalb die Wartezeit.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:e02,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:e02" alt="Eigenschaften einer Unternehmensanwendung in Entra mit dem Schalter Enabled for users to sign-in" class="wp-image-IMGID:e02"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Nach der Wartezeit aktiviert ihr App und Anmeldung wieder und beobachtet die Anmeldungen des Service Principals. Fehlgeschlagene Versuche sind normal, der Angreifer probiert es weiter. Gibt es keine erfolgreiche Anmeldung von seinen IP-Adressen, hält die Eindämmung. Kommt er doch wieder rein, müsst ihr herausfinden, wie er an das neue Geheimnis gekommen ist.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Langfristig gehören Geheimnisse in Azure Key Vault. Entfernt Service Principals aus den Rollen Key Vault Administrator und Key Vault Secrets User am Tenant Root und vergebt diese Rechte auf Ebene einzelner Vaults oder Ressourcengruppen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Phase 2: Die Identitätsebene isolieren</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Die Basis sind zwei Notfallzugriffskonten, benannte Standorte für Firmennetze und neun Conditional-Access-Richtlinien. Viele davon habt ihr hoffentlich schon. Zwei weichen bewusst von den üblichen Empfehlungen ab. CAP 6 blockiert Benutzer mit hohem Risiko komplett. Üblich ist eine erzwungene Passwortänderung, und dahin stellt ihr die Richtlinie in Phase 5 zurück. CAP 8 sperrt die Graph-Befehlszeilentools und den Graph Explorer über ihre App-IDs, was auch legitime Skripte trifft.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:b4,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:b4" alt="Neun Conditional-Access-Richtlinien für den Ernstfall und drei Lockdown-Richtlinien" class="wp-image-IMGID:b4"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Richtlinie</th><th>Einstellung</th></tr></thead><tbody><tr><td>CAP 1</td><td>MFA für alle Benutzer</td></tr><tr><td>CAP 2</td><td>Phishing-resistente MFA für Administratoren</td></tr><tr><td>CAP 3</td><td>Zugriff auf benannte Firmenstandorte beschränken</td></tr><tr><td>CAP 4</td><td>Legacy-Authentifizierung blockieren</td></tr><tr><td>CAP 5</td><td>MFA bei mittlerem und hohem Anmelderisiko</td></tr><tr><td>CAP 6</td><td>Hohes Benutzerrisiko blockieren, in Phase 5 zurück auf Passwortänderung</td></tr><tr><td>CAP 7</td><td>Device Code Flow blockieren, Besprechungsraumgeräte und andere freigegebene Fälle ausnehmen</td></tr><tr><td>CAP 8</td><td>Microsoft-Graph-Befehlszeilentools und Graph Explorer blockieren</td></tr><tr><td>CAP 9</td><td>Registrierung von Sicherheitsinformationen nur von vertrauenswürdigen Standorten</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Sitzt der Angreifer fest im Tenant, kommt der Lockdown. CAP A erlaubt Teams und Exchange nur noch einer kleinen Gruppe wichtiger Mitarbeiter. CAP B blockiert alle anderen, außer den Notfallkonten, den Admins für die Reaktion und der CAP-A-Gruppe. CAP C blockiert alle eigenen Single-Tenant-Service-Principals. Managed Identities und Apps von Microsoft, Drittanbietern oder anderen Tenants deckt CAP C nicht ab, die deaktiviert ihr einzeln.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Bevor ihr CAP B oder C einschaltet, prüft die Ausnahmen und meldet euch testweise mit einem Notfallkonto an. Setzt die Zugangsdaten der Notfallkonten zurück, inklusive neuer Registrierung der FIDO2-Schlüssel. Und richtet einen Alarm für jede Anmeldung eines Notfallkontos während des Lockdowns ein.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Danach entfernt ihr die Sitzungen und Zugänge des Angreifers. Ihr <a href="https://learn.microsoft.com/de-de/graph/api/user-revokesigninsessions" target="_blank" rel="noreferrer noopener">widerruft alle Benutzersitzungen</a>, in großen Umgebungen per Graph mit revokeSignInSessions. Ihr setzt die Passwörter aller Inhaber von Adminrollen zurück und prüft dabei die Identität von einem vertrauenswürdigen Standort aus. Dann sucht ihr nach unerwarteten Zugängen in Azure Bastion, bei den Intune-Adminzuweisungen, in Defender for Endpoint, Purview, Exchange Online und Key Vault. In hybriden Umgebungen fahrt ihr Entra Connect und AD FS herunter.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Phase 3 und 4: Aufräumen und härten</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>In Phase 3 geht ihr alle Änderungen im Untersuchungszeitraum durch und entfernt, was nicht von euch stammt. Microsoft nennt dafür eine lange Liste, von Domainnamen in Entra über Rollenzuweisungen in Azure bis zu Weiterleitungen in Exchange Online. Intune taucht ausdrücklich auf: Angreifer haben es laut Microsoft für die Verteilung von Schadsoftware und für die Registrierung eigener Geräte zur Steuerung genutzt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:b5,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:b5" alt="Checklisten für Phase 3 Kontrolle zurückholen und Phase 4 Härten vor dem Wiederverbinden" class="wp-image-IMGID:b5"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Phase 4 ist laut Microsoft vollständig Pflicht, bevor ihr wieder verbindet. Dazu gehören App-Consent nur durch Admins, Least Privilege für alle Benutzer, eine Prüfung riskanter Apps, Self-Service-Passwortzurücksetzung für alle außer Admins, eingeschränkter Gastzugriff und unveränderliche Backups für alle Tier-0-Systeme. Für SharePoint und OneDrive empfiehlt Microsoft, Anyone-Links zu verbieten und externe Links ablaufen zu lassen. In Teams erlaubt oder blockiert ihr externe Domains gezielt. Alle zuzulassen empfiehlt Microsoft nicht.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Phase 5: Wieder verbinden</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Zum Schluss hebt ihr die Lockdown-Richtlinien CAP B und C auf und beobachtet den Tenant eng. CAP 6 stellt ihr von Blockieren auf Passwortänderung um. Alle Inhaber von Adminrollen bekommen reine Cloud-Konten, angefangen bei den globalen Administratoren. Die lokale Identität verbindet ihr über neue Installationen von Entra Connect und, falls genutzt, AD FS wieder.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Unsere Empfehlung</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Legt die neun Basis-Richtlinien vorab an. Was im Alltag stören würde, etwa CAP 3, CAP 6 und CAP 8, bleibt im Modus „Nur Bericht“. Im Ernstfall schaltet ihr nur noch um.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Bereitet die Lockdown-Richtlinien CAP A bis C als ausgeschaltete Entwürfe vor, mit gepflegten Ausnahmen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Testet eure Notfallkonten regelmäßig und dokumentiert, wo die FIDO2-Schlüssel liegen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Klärt vorab, wer störende Maßnahmen freigeben darf. Mitten im Vorfall ist dafür keine Zeit.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Plant Wartezeiten ein: 90 Minuten für Apps, 24 Stunden für Managed Identities, bis zu zehn Stunden für App Governance.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Prüft, ob ihr Workload ID Premium braucht, um Service Principals per Conditional Access zu sperren.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Quellen</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/security/saf/scenarios/minimize-damage/ai-enabled-attacks-contain-recover" target="_blank" rel="noreferrer noopener">Microsoft Learn: Contain and recover from an active AI-enabled intrusion in Microsoft cloud</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/entra/identity/conditional-access/workload-identity" target="_blank" rel="noreferrer noopener">Microsoft Learn: Conditional Access für Workload-Identitäten</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/entra/identity/role-based-access-control/security-emergency-access" target="_blank" rel="noreferrer noopener">Microsoft Learn: Notfallzugriffskonten in Microsoft Entra ID verwalten</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/entra/identity/conditional-access/concept-continuous-access-evaluation" target="_blank" rel="noreferrer noopener">Microsoft Learn: Fortlaufende Zugriffsevaluierung</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/graph/api/user-revokesigninsessions" target="_blank" rel="noreferrer noopener">Microsoft Graph: user revokeSignInSessions</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
