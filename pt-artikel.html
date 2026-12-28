@@ -1,0 +1,155 @@
+<!-- wp:paragraph -->
+<p>Microsoft macht den Einstieg in Microsoft Perception gerade deutlich leichter. Seit dem 21. Dezember können Kunden mit Microsoft 365 E5 oder E7 Perception 30 Tage lang testen und bekommen dafür bis zu 6.000 US-Dollar Nutzungsguthaben. Anlass ist ARTEX: Zeitgleich hat Microsoft neue Playbooks und Agenten vorgestellt, die speziell gegen agentische Angriffe helfen sollen. Wie schnell solche Angriffe laufen, haben wir heute Morgen im Artikel zu <a href="https://makecloudeasy.de/cyberstrikeai-agentische-angriffe/">CyberStrikeAI</a> beschrieben.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Wir fassen das Angebot zusammen, zeigen, wie ihr den Perception-Test aktiviert, welche neuen Playbooks ihr ausprobieren solltet und worauf ihr bei Kosten und Datenstandort achten müsst. Die kurze Antwort auf die häufigste Frage vorweg: Ja, das Angebot gilt auch für Tenants in der EU.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was Microsoft beim Perception-Test anbietet</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Laut <a href="https://www.microsoft.com/en-us/security/blog/2026/12/21/meeting-the-pace-of-ai-powered-attacks-new-agentic-defenses-against-artex/" target="_blank" rel="noreferrer noopener">Microsoft Security Blog</a> und der <a href="https://learn.microsoft.com/de-de/partner-center/announcements/2026-december" target="_blank" rel="noreferrer noopener">Ankündigung im Partner Center</a> bekommen berechtigte Organisationen bis zu 6.000 Dollar Guthaben für 30 Tage ab Aktivierung. Anmelden könnt ihr euch bis zum 31. Januar 2027. Der Test läuft komplett im Defender-Portal, ohne Nominierung und ohne Freigabe durch Microsoft.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:p1,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:p1" alt="Testangebot für Microsoft Perception: bis zu 6.000 Dollar, 30 Tage, Anmeldung bis 31.1.2027, mit Übersicht der berechtigten und nicht berechtigten Kunden" class="wp-image-IMGID:p1"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Berechtigt sind kommerzielle Kunden mit Microsoft 365 E5 oder E7, die Perception noch nicht nutzen, über die Vertragswege MCA-E, Enterprise Agreement, CSP und Web Direct. Ausgeschlossen sind Behördenclouds und Bildungseinrichtungen. Ein wichtiges Detail steht nur im Partner Center: Es zählen nur volle E5- oder E7-Lizenzen, keine Add-ons wie E5 Security. Wer Microsoft 365 E3 mit einem Security-Add-on hat, fällt also nicht unter dieses Angebot, auch wenn Perception mit der Defender Suite grundsätzlich nutzbar ist.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Partner sollen den Test laut Microsoft zuerst im eigenen Tenant als „Customer Zero“ aktivieren und dort das Playbook „Protect against a threat“ mit ARTEX laufen lassen. Danach können berechtigte Kunden ihr eigenes Guthaben abrufen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Gilt der Perception-Test auch in der EU?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Microsoft schließt im Angebot nur Behördenclouds und Bildungseinrichtungen aus. Eine Einschränkung für Europa gibt es nicht. Wichtiger für viele von euch ist der Datenstandort, und den regelt die <a href="https://learn.microsoft.com/de-de/security/agentic-security/agentic-security-get-started" target="_blank" rel="noreferrer noopener">Einrichtungsanleitung</a> klar. Ihr wählt bei der Einrichtung keine Region. Nutzt eure Organisation bereits Security Copilot, verwendet Perception dieselbe Geografie wie der Security-Copilot-Workspace, sonst die unterstützte Geografie, die eurem Tenant am nächsten liegt. Werden eure Daten in der EU gespeichert, bleibt auch die Verarbeitung in der EU.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Die <a href="https://learn.microsoft.com/de-de/security/agentic-security/agentic-security-application-card" target="_blank" rel="noreferrer noopener">Application Card</a> ergänzt das für die Prompts: Liegt der Speicherort eurer Kundendaten in der EU, werden Prompts in der EU ausgewertet. Prompts, Sessions und Ausgaben der Agenten gelten als Kundendaten und werden nicht zum Training von Basismodellen verwendet. Was die Application Card sonst zu Daten und Aufsicht sagt, haben wir in einem <a href="https://makecloudeasy.de/microsoft-perception-application-card/">eigenen Artikel</a> zusammengefasst.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Perception-Test aktivieren: Voraussetzungen und Ablauf</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Für die Aktivierung braucht ihr mindestens einen Defender-P2-Workload im Tenant, etwa Defender for Endpoint P2. Ohne ihn erscheint Perception gar nicht im Defender-Portal. Die Einrichtung selbst erfordert die Rolle Security Administrator in Entra ID. Wenn ihr für die Abrechnung eine bestehende Azure-Subscription nutzen wollt, braucht ihr dort die Rolle Owner. Microsoft nennt im Blog außerdem aktiviertes Unified RBAC in Defender als Voraussetzung.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:p2,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:p2" alt="Fünf Schritte zur Aktivierung: Lizenz prüfen, Rollen bereitstellen, Pay as you go einrichten, Defender RBAC aktivieren, Agenten einrichten" class="wp-image-IMGID:p2"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Auch der Test braucht eine Abrechnung über Pay as you go. Bei der Einrichtung wählt ihr eine bestehende Subscription aus Enterprise Agreement, CSP oder MCA oder legt eine neue an. Dev/Test-Subscriptions werden nicht unterstützt. Fehlen euch Rechte, um eine neue Subscription anzulegen, schickt die Einrichtung eine Anfrage an die Billing-Admins. Nutzt ihr die Azure Policy „Allowed resource types“, müsst ihr die Ressourcentypen Microsoft.Security/serviceEntitlements und serviceEntitlementSettings erlauben, sonst bricht die Einrichtung ab.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Danach verbindet ihr die Workloads über Defender RBAC und richtet die Agenten ein. Wichtig: Der Testzeitraum beginnt mit der Einrichtung unter dem Testangebot. Plant die 30 Tage also so, dass euer Team in dieser Zeit wirklich damit arbeiten kann. Gestartet wird unter <a href="https://security.microsoft.com/perception" target="_blank" rel="noreferrer noopener">security.microsoft.com/perception</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Die neuen Playbooks gegen ARTEX</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Ab dem 22. Dezember stehen in Perception neue Playbooks und Agenten in der Vorschau bereit. Sie decken den Weg von der Angriffsfläche bis zur Behebung ab.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:p3,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:p3" alt="Sechs Playbooks gegen ARTEX: Run web pen test, Protect web app, Hunt for a threat, Triage alert, Investigate attack und Remediate incident" class="wp-image-IMGID:p3"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Neu ist vor allem der Blick auf Webanwendungen. ARTEX greift laut Microsoft gezielt Schwachstellen in bestimmten ASP.NET- und IIS-Installationen an. Das Playbook „Run web pen test“ testet eure Webanwendungen innerhalb der Grenzen, die ihr vorher festlegt. „Protect web app“ kombiniert den Test mit einem Agenten, der Gegenmaßnahmen plant, bis hin zu Änderungen an WAF-Richtlinien in Azure Front Door. Diese Änderungen werden erst nach eurer Freigabe ausgeführt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>„Hunt for a threat“ beantwortet die Frage, die nach jeder ARTEX-Meldung zuerst kommt: Sind wir betroffen? Das Ergebnis ist eine von vier Bewertungen: betroffen, verdächtig, kein Hinweis auf eine Betroffenheit oder zu wenig Informationen. Dazu kommen die verwendeten Hunting-Abfragen, eine Begründung und Lücken in eurer Telemetrie. Triage und Untersuchung lassen sich jetzt automatisch starten. Der neue Incident Remediation Agent beginnt mit kompromittierten Service Principals, genau dem Fall, den auch Microsofts Notfallanleitung für KI-gestützte Angriffe an den Anfang stellt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Das Playbook „Protect against a threat“ gibt es schon länger. Was es bei ARTEX findet, haben wir im Artikel <a href="https://makecloudeasy.de/microsoft-perception-artex-playbook/">Microsoft Perception gegen ARTEX</a> gezeigt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">30 Tage sinnvoll nutzen</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Ein Test über 30 Tage ist schnell vorbei, wenn ihn niemand plant. Aus Microsofts <a href="https://learn.microsoft.com/de-de/security/agentic-security/perception-soc-quickstart" target="_blank" rel="noreferrer noopener">Quickstart für den Betrieb</a> haben wir einen Ablauf abgeleitet. Er passt zu dem, was wir in <a href="https://makecloudeasy.de/microsoft-perception-einfuehren-erste-woche-soc/">Perception einführen: die erste Woche im SOC</a> beschrieben haben.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:p4,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:p4" alt="Vorschlag für 30 Tage: Leitplanken am ersten Tag, Betroffenheit in Woche 1, Alltag in Woche 2, Angriffsfläche in Woche 3 und 4" class="wp-image-IMGID:p4"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Am ersten Tag gehören Budget, Verantwortliche und Zugriff auf Gerätegruppen dazu. Ohne diesen Zugriff sehen die Agenten nur Geräte ohne Gruppe und liefern lückenhafte Ergebnisse. Prüft am Ende auch, was die Agenten getan haben. Wie das geht, steht in <a href="https://makecloudeasy.de/microsoft-perception-auditieren/">Microsoft Perception auditieren</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Was nach den 6.000 Dollar passiert</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Das Guthaben ist eine Obergrenze, keine Kostenbremse. Laut Microsoft wird Verbrauch über 6.000 Dollar während des Tests über euren Pay-as-you-go- oder AI-Flex-Plan zu den regulären Preisen abgerechnet. Nach den 30 Tagen gilt das für jede weitere Nutzung.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":IMGID:p5,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="IMGURL:p5" alt="Kosten nach dem Guthaben und Datenstandort für EU-Tenants" class="wp-image-IMGID:p5"/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Setzt deshalb gleich zu Beginn ein Budget. Laut <a href="https://learn.microsoft.com/de-de/security/agentic-security/agentic-security-manage-costs" target="_blank" rel="noreferrer noopener">Kostendoku</a> legt ihr im Defender-Portal unter „Cost &amp; usage“ Budgets mit Warnschwellen an, die unter dem Budget liegen, damit ihr Zeit zum Reagieren habt. Die Kostendaten können bis zu 24 Stunden verzögert sein. Unter „Agent outcomes“ seht ihr, was ein Ergebnis im Schnitt kostet. Das ist am Ende des Tests die wichtigste Zahl für die Entscheidung, ob und wie ihr weitermacht.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Unsere Empfehlung</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Prüft, ob ihr eine volle Microsoft-365-E5- oder E7-Lizenz habt. Nur Add-ons reichen für das Angebot nicht.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Startet den Test erst, wenn Budget, Verantwortliche und Azure-Subscription geklärt sind. Die 30 Tage laufen ab der Einrichtung.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Lasst in der ersten Woche „Hunt for a threat“ und „Protect against a threat“ auf ARTEX laufen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Legt für „Run web pen test“ vorher schriftlich fest, welche Anwendungen getestet werden dürfen.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Gebt Änderungen der Agenten, etwa an WAF-Richtlinien, nur nach Prüfung frei.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Arbeitet parallel die <a href="https://makecloudeasy.de/artex-nemesiis-checkliste/">ARTEX-Checkliste</a> ab. Perception hilft beim Finden, das Patchen und Härten bleibt eure Aufgabe.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Quellen</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><a href="https://www.microsoft.com/en-us/security/blog/2026/12/21/meeting-the-pace-of-ai-powered-attacks-new-agentic-defenses-against-artex/" target="_blank" rel="noreferrer noopener">Microsoft Security Blog: Meeting the pace of AI-powered attacks, new agentic defenses against ARTEX (21.12.2026)</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/partner-center/announcements/2026-december" target="_blank" rel="noreferrer noopener">Microsoft Partner Center: Ankündigungen Dezember 2026, Perception trial</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/security/agentic-security/agentic-security-get-started" target="_blank" rel="noreferrer noopener">Microsoft Learn: Get started with Microsoft Perception</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/security/agentic-security/agentic-security-application-card" target="_blank" rel="noreferrer noopener">Microsoft Learn: Application card for Perception</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/security/agentic-security/agentic-security-manage-costs" target="_blank" rel="noreferrer noopener">Microsoft Learn: Manage Perception costs</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="https://learn.microsoft.com/de-de/security/agentic-security/perception-soc-quickstart" target="_blank" rel="noreferrer noopener">Microsoft Learn: Microsoft Perception operations quickstart</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
